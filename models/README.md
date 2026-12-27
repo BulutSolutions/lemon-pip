@@ -13,4 +13,4 @@ How well it hears: we trained four times, each time leaving out a quarter of the
 
 ## src/pip_text_model.h and pip_text_model2.h: words to a command
 
-Two small networks (266,350 and 406,446 numbers) made from scratch for this project. The first was trained on about 110,000 sentences made by our own programs. The second also learned about 14,900 everyday sentences written by Google's Gemini. It is asked when the first one finds no command, and it also corrects the first one when it is sure that a different command was meant (see `src/pip_words.c`). GPLv3 like the rest of the source.
+Two small networks (266,350 and 406,446 numbers) made from scratch for this project. The first was trained on about 110,000 sentences made by our own programs. The second also learned about 14,700 everyday sentences written by Google's Gemini. It is asked when the first one finds no command, and it also corrects the first one when it is sure that a different command was meant (see `src/pip_words.c`). GPLv3 like the rest of the source.
