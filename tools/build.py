@@ -25,7 +25,7 @@ GCC = {
 }
 # where each file goes on the 16 MB flash; the same numbers are in partitions/ and board/main.c
 IMAGES = [(0x0, "bootloader.bin"), (0x8000, "partitions.bin"), (0x10000, "firmware.bin"), (0x410000, "ear.bin"), (0x9D0000, "pictures.bin"), (0xCC0000, "voice.bin")]
-TEXT = "clock words more natural text bell say".split()
+TEXT = "clock words more natural text text2 bell say".split()
 
 
 def run(*command, **more):

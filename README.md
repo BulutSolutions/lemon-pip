@@ -21,7 +21,7 @@ Most voice assistants send your voice to a data center. Lemon Pip has no way to 
 | | The ear | The understanding |
 | --- | --- | --- |
 | Job | Turns sound into words | Turns words into a command |
-| Size | 9.6 million numbers in 5.9 MB, 4 bits each | 266,350 numbers |
+| Size | 9.6 million numbers in 5.9 MB, 4 bits each | 632,348 numbers, in two parts |
 | Where it comes from | An open speech model by NVIDIA, made small for this chip by the [Oído](https://github.com/lokutor-ai/oido) project. We trained it further on about 70,000 spoken examples, most of them timer and alarm requests: roughly 50,000 from people and 20,000 from computer voices | Made and trained from scratch for Lemon Pip |
 
 The result is a clock that knows one subject well. It hears "ten, no, fifteen minutes" and sets fifteen. It has no general knowledge and cannot chat, and that is why it fits on a board this small.
@@ -84,7 +84,7 @@ No Wi-Fi or Bluetooth code runs on the board, so nothing you say is sent anywher
 ## What it cannot do
 
 - It understands English only.
-- It is built for clear, time-related requests. In our own test of 180 freely worded sentences (typed, never used for training), it got 131 right, failed to understand 41 and acted incorrectly 8 times. Short, direct phrasing works best.
+- It is built for clear, time-related requests. In our own test of 180 freely worded sentences (typed, never used for training), it got 147 right, failed to understand 24 and acted incorrectly 9 times after a press of BOOT. When it listens all the time it is more careful but also weaker: 116 right, 41 not understood and 23 incorrect. Short, direct phrasing works best.
 - In a room with a lot of talk it can sometimes act by mistake. On tap helps.
 - One alarm and up to four timers. Timers and the alarm survive a restart, a running stopwatch or pomodoro does not.
 

@@ -98,6 +98,10 @@ static const char *hear3(pip_clock_t *c, const char *heard, bool meant, void (*t
     if (tidy) { how = hear(c, t, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
     if (pip_from_order(tidy ? t : b, meant, o, sizeof o)) { how = hear(c, o, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
     if (meant && pip_cut_tail(tidy ? t : b, o, sizeof o)) { how = hear(c, o, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
+    if (strcmp(first, "one word") && (meant || whole(b))) {  // no order found: the second model has the last word, for talk in the room only with a word that belongs to an order
+        static pip_result_t p; pip_words_fix(heard, x, sizeof x); pip_text_second(x, &p); static const char *const UNIT[] = {"minute", "hour", "second", "timer", "countdown", 0}; bool unit = false; for (const char *const *u = UNIT; *u; u++) unit |= strstr(x, *u) != 0;
+        if (order(&p) && !lone(x) && (unit || strcmp(pip_intent_name(p.commands[0].intent), "timer.start"))) { take(true); pip_words_act(c, x, &p); take(false); *r = p; snprintf(text, cap, "%s", x); return "second"; }
+    }
     *r = r1; return first;
 }
 static bool missed(const char *how) { return !strcmp(how, "no") || !strcmp(how, "unclear") || !strcmp(how, "one word"); }

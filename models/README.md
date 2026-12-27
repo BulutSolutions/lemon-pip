@@ -11,6 +11,6 @@
 
 How well it hears: we trained four times, each time leaving out a quarter of the speakers, and tested on the 818 commands of the people left out. With the 4-bit files and the text repair in `src/pip_text.c`, 767 led to the right action, 15 to a wrong one and 36 were not understood (without the repair 744 and 15). The file here was trained the same way with all speakers, so these numbers are an estimate for it.
 
-## src/pip_text_model.h: words to a command
+## src/pip_text_model.h and pip_text_model2.h: words to a command
 
-A small network (266,350 numbers) made from scratch for this project and trained on sentences we wrote with programs. GPLv3 like the rest of the source.
+Two small networks (266,350 and 365,998 numbers) made from scratch for this project. The first was trained on about 110,000 sentences made by our own programs. The second also learned about 8,300 everyday sentences written by Google's Gemini. It is asked only when the first one finds no command, and it must be surer before it acts (see `src/pip_text2.c`). GPLv3 like the rest of the source.

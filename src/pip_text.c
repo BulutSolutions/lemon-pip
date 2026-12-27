@@ -3,7 +3,12 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#ifndef PIP_TEXT_SECOND
 #include "pip_text_model.h"
+#define SURE .9f
+#define SURE_WORD .97f
+#define SURE_ORDER .9f
+#endif
 
 #define LEN(x) ((int)(sizeof(x) / sizeof((x)[0])))
 #define N 48
@@ -410,7 +415,7 @@ static void viterbi(Prediction *p, int n) {
     for (int i=n-1;i>=0;i--) {
         float lp=log_prob(net.rows[i].logits,TAGS,tag);
         p->score+=lp;
-        if (tag && lp<logf(.97f)) p->confident=false;
+        if (tag && lp<logf(SURE_WORD)) p->confident=false;
         Part a=net.parts[i];
         for (int j=a.start;j<a.end;j++) p->tags[j]=(uint8_t)tag;
         tag=net.parent[i][tag];
@@ -464,7 +469,7 @@ static Prediction predict(Word *w, int n, bool shorter) {
         float lp=log_prob(logits,k,win);
         *heads[a]=win;
         if (!a) p.command=expf(log_prob(logits,k,0));
-        if (lp<logf(.9f)) p.confident=false;
+        if (lp<logf(a?SURE:SURE_ORDER)) p.confident=false;
         p.score+=lp;
         offset+=k;
     }
