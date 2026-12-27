@@ -78,6 +78,11 @@ static bool rich(pip_clock_t *c, const char *text, bool meant, void (*take)(bool
     for (int i = 0; i < n; i++) { c->say_n = 0; if (!strcmp(d[i].intent, "volume")) { c->volume = d[i].seconds; c->did[0] = 0; continue; } const bool ok = pip_clock_do(c, &d[i]); if (!strcmp(d[i].intent, "clock.date") || !strcmp(d[i].intent, "timer.ends")) snprintf(c->did, sizeof c->did, "%s", d[i].intent); pip_say_answer(c, "rich", meant); if (m && c->say_n) m = pip_say_join(all, m); for (int q = 0; q < c->say_n && m < 24; q++) all[m++] = c->say[q]; ask |= c->fix_ask; if (!ok) break; }
     memcpy(c->say, all, sizeof all); c->say_n = m; c->say_no = no + (m > 0); take(false); return true;
 }
+static bool other(const char *text, pip_result_t *r) {  // the second model is sure that a different order was meant: it knows more ways of asking
+    static pip_result_t p; pip_text_second_limits(.9f, .9f, .9f); pip_text_second(text, &p);
+    if (!order(&p) || lone(text) || p.commands[0].intent == r->commands[0].intent || (r->commands[0].duration_s > 0 && !strncmp(pip_intent_name(p.commands[0].intent), "countup", 7))) return false;  /* counting up takes no length */
+    *r = p; return true;
+}
 static const char *hear(pip_clock_t *c, const char *heard, bool meant, void (*take)(bool), pip_result_t *r, char *text, int cap) {
     if (!take) take = none; memset(r, 0, sizeof *r); r->outcome = PIP_REJECT; pip_words_fix(heard, text, cap); if (!text[0]) return "nothing";
     { const int v = c->ring ? 0 : loudness2(heard, meant); if (v) { take(true); c->volume = v; c->did[0] = 0; take(false); clean(heard, text, cap); return "volume"; } take(true); c->volume = 0; take(false); }
@@ -88,6 +93,7 @@ static const char *hear(pip_clock_t *c, const char *heard, bool meant, void (*ta
         if (!order(r)) { static pip_result_t p; how = pip_natural(text, false, runs, plain, sizeof plain, name, sizeof name); if (how) { pip_text_understand(plain, &p); if (order(&p)) *r = p; else how = 0; } }
     }
     if (how && order(r) && !r->commands[0].name[0] && !strcmp(pip_intent_name(r->commands[0].intent), "timer.start")) snprintf(r->commands[0].name, sizeof r->commands[0].name, "%s", name);
+    if (order(r) && other(text, r)) how = 0;
     take(true); if (how == 2 && !meant && order(r)) { pip_do_t d = PIP_DO(pip_intent_name(r->commands[0].intent)); d.seconds = r->commands[0].duration_s; d.hour = r->commands[0].hour; d.minute = r->commands[0].minute; d.half = r->commands[0].meridiem; d.day = PIP_COMMAND_DAY(r->commands[0]); snprintf(d.name, sizeof d.name, "%s", r->commands[0].name); if (pip_clock_runs(c)) { take(false); return "talk"; } pip_clock_ask(c, &d); take(false); return "asked"; }
     pip_words_act(c, text, r); take(false); return how ? "natural" : order(r) ? "plain" : r->outcome == PIP_CLARIFY ? "unclear" : "no";
 }
@@ -99,7 +105,8 @@ static const char *hear3(pip_clock_t *c, const char *heard, bool meant, void (*t
     if (pip_from_order(tidy ? t : b, meant, o, sizeof o)) { how = hear(c, o, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
     if (meant && pip_cut_tail(tidy ? t : b, o, sizeof o)) { how = hear(c, o, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
     if (strcmp(first, "one word") && (meant || whole(b))) {  // no order found: the second model has the last word, for talk in the room only with a word that belongs to an order
-        static pip_result_t p; pip_words_fix(heard, x, sizeof x); pip_text_second(x, &p); static const char *const UNIT[] = {"minute", "hour", "second", "timer", "countdown", 0}; bool unit = false; for (const char *const *u = UNIT; *u; u++) unit |= strstr(x, *u) != 0;
+        static pip_result_t p; pip_words_fix(heard, x, sizeof x); if (meant) pip_text_second_limits(.6f, .5f, .7f); else pip_text_second_limits(.8f, .8f, .9f);  /* after the talk key a sentence is an order, in the room it must be surer */
+        pip_text_second(x, &p); static const char *const UNIT[] = {"minute", "hour", "second", "timer", "countdown", 0}; bool unit = false; for (const char *const *u = UNIT; *u; u++) unit |= strstr(x, *u) != 0;
         if (order(&p) && !lone(x) && (unit || strcmp(pip_intent_name(p.commands[0].intent), "timer.start"))) { take(true); pip_words_act(c, x, &p); take(false); *r = p; snprintf(text, cap, "%s", x); return "second"; }
     }
     *r = r1; return first;

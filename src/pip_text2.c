@@ -1,8 +1,10 @@
 // The same step with the second model: it learned freely worded sentences and must be surer before it acts.
 #define PIP_TEXT_SECOND
-#define SURE .95f
-#define SURE_WORD .98f
-#define SURE_ORDER .99f
+static float sure[3] = {.8f, .8f, .9f};
+void pip_text_second_limits(float order, float word, float whole) { sure[0] = order; sure[1] = word; sure[2] = whole; }
+#define SURE sure[0]
+#define SURE_WORD sure[1]
+#define SURE_ORDER sure[2]
 #define pip_text_understand pip_text_second
 #define pip_text_repair pip_text_second_repair
 #define pip_text_json pip_text_second_json
