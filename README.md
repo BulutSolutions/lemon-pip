@@ -1,10 +1,10 @@
 # Lemon Pip
 
-**An offline desk clock you can talk to.** Say "ten minute pasta timer" and the lemon answers, counts down and rings. Speech recognition runs on the chip itself: no Wi-Fi, no account, no app and no company listening.
+**An offline desk clock you can talk to, with its own AI on the chip.** Say "ten minute pasta timer" and the lemon answers, counts down and rings. Two small AI models, trained for exactly this job, run on the board itself: no Wi-Fi, no account, no app and no company listening.
 
 Lemon Pip runs on the Waveshare ESP32-S3-Touch-AMOLED-2.16.
 
-[Watch the 44-second demo](https://github.com/BulutSolutions/lemon-pip/raw/main/docs/lemon-pip.mp4)
+[Watch the 49-second demo](https://github.com/BulutSolutions/lemon-pip/raw/main/docs/lemon-pip.mp4)
 
 <p align="center">
   <img src="docs/images/clock.png" width="31%" alt="The clock with the lemon standing on the ring">
@@ -13,6 +13,20 @@ Lemon Pip runs on the Waveshare ESP32-S3-Touch-AMOLED-2.16.
 </p>
 
 *Pictures from the emulator, drawn by the same code as on the board.*
+
+## Its own AI, on one small chip
+
+Most voice assistants send your voice to a data center. Lemon Pip has no way to do that. We trained two small AI models for this one job, and both run on the ESP32-S3 itself, next to the program that draws the lemon.
+
+| | The ear | The understanding |
+| --- | --- | --- |
+| Job | Turns sound into words | Turns words into a command |
+| Size | 9.6 million numbers in 5.9 MB, 4 bits each | 266,350 numbers |
+| Where it comes from | An open speech model by NVIDIA, made small for this chip by the [Oído](https://github.com/lokutor-ai/oido) project. We trained it further on about 70,000 spoken examples, most of them timer and alarm requests: roughly 50,000 from people and 20,000 from computer voices | Made and trained from scratch for Lemon Pip |
+
+The result is a clock that knows one subject well. It hears "ten, no, fifteen minutes" and sets fifteen. It has no general knowledge and cannot chat, and that is why it fits on a board this small.
+
+We tested this training with 818 spoken requests, each time on people whose voices had been left out. 767 led to the right action, 15 to a wrong one, and 36 were not understood. [More about the models](models/README.md).
 
 ## What you can say
 

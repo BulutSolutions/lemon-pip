@@ -9,7 +9,7 @@
 - **What we changed:** we trained `oido_v2b.tnm` further for 4,000 steps on spoken commands for timers and alarms, with room echo and noise, then exported it again with 4 bits.
 - **Data used for that:** Timers and Such v1.0 (CC0), LibriSpeech (CC BY 4.0), the alarm and timer recordings of Meta's STOP dataset (its own license, the recordings are not part of this project), 964 computer voices made with Piper from LibriTTS and VCTK (CC BY 4.0), MUSAN noise and music (CC BY 4.0) and rooms from BUT ReverbDB (CC BY 4.0).
 
-How well it hears, measured on 818 commands from people it was not trained on (four rounds, speakers kept apart): 743 led to the right action, 16 to a wrong one, 59 were not understood. After the text repair in `src/pip_text.c` it was 765, 16 and 37.
+How well it hears: we trained four times, each time leaving out a quarter of the speakers, and tested on the 818 commands of the people left out. With the 4-bit files and the text repair in `src/pip_text.c`, 767 led to the right action, 15 to a wrong one and 36 were not understood (without the repair 744 and 15). The file here was trained the same way with all speakers, so these numbers are an estimate for it.
 
 ## src/pip_text_model.h: words to a command
 
