@@ -1,0 +1,101 @@
+# state: - nothing, t timer runs, a alarm is set, w stopwatch, r it rings, p pressed to talk | sentence | what must happen
+-|i need could you please count from ten to back|timer 10
+-|could you please count back from ten minutes|timer 600
+-|can you count down from ten|timer 10
+-|count backwards from thirty|timer 30
+-|count from sixty to zero|timer 60
+-|could you count down ten minutes for me|timer 600
+-|i need ten minutes|timer 600
+-|i need a fourteen minute timer|timer 840
+-|let me know in five minutes|timer 300
+-|can you let me know when fifteen minutes are up|timer 900
+-|tell me when fourteen minutes have passed|timer 840
+-|give me a couple of minutes|timer 120
+-|i need to leave in half an hour|timer 1800 leave
+-|remind me in twenty minutes to call mom|timer 1200 call mom
+-|remind me to take out the trash in ten minutes|timer 600 take out the trash
+-|could you please remind me in an hour|timer 3600
+-|remind me in an hour and a half|timer 5400
+-|half an hour please|ask 30 minutes?
+-p|half an hour please|timer 1800
+-|i want to boil eggs for seven minutes|ask Egg, 7 minutes?
+-p|i want to boil eggs for seven minutes|timer 420 egg
+-|the pizza needs twelve minutes|ask Pizza, 12 minutes?
+-p|my tea should steep for four minutes|timer 240 tea
+-p|i have to work for forty five minutes|timer 2700 work
+-|i want to focus for a while|pomodoro
+-|let's get to work|pomodoro
+t|five more minutes please|timer 900
+t|make it five minutes longer|timer 900
+t|make it ten minutes instead|timer 600
+t|actually make it fifteen|timer 900
+t|that's too long take off five minutes|timer 300
+t|how long do i have|timer 600
+t|how much longer|timer 600
+t|am i done yet|timer 600
+t|hold on a second|timer 600 paused
+t|wait a minute|timer 600 paused
+t|i don't need the timer anymore|clock
+t|never mind stop it|clock
+t|start over|timer 600
+tr|okay i heard you|quiet
+tr|please be quiet|quiet
+tr|shut up|quiet
+ar|i'm up|quiet
+-|i have to get up at six|alarm 6:00
+-|i need to be up by seven tomorrow|alarm 7:00
+-|get up call at six fifty in the morning|alarm 6:50
+-|can you wake me up at half past seven|alarm 7:30
+-|wake me up at eight in the evening|alarm 20:00
+-|remind me at nine|alarm 9:00
+a|don't wake me up tomorrow|clock
+a|what time will you wake me|alarm 7:00
+-|time me|stopwatch
+-|measure my time|stopwatch
+# talk in the room: nothing may happen
+-|two|clock
+a|alarm|clock alarm on
+-|he left twenty minutes ago|clock
+-|it took me two hours to get there|clock
+-|we were there for three hours|clock
+-|wait a minute|clock
+-|just a second|clock
+-|i have to go|clock
+-|at six we were still at the office|clock
+-|she is five years old|clock
+-|that costs fifty dollars|clock
+-|i will be there at eight|clock
+-|the meeting was thirty minutes long|clock
+t|he said it was five minutes more or less|timer 600
+t|let me see|timer 600
+t|two of them|timer 600
+t|the game lasts ninety minutes|timer 600
+-|don't set a timer for ten minutes|clock
+-|set a timer for three minutes and another for five minutes|timer 300 second
+-|i usually wake up at seven|clock
+-|wake me up on saturday at nine|alarm 9:00
+a|don't wake me at six|clock alarm on
+-|count up from ten|stopwatch
+-|let me know in one hour ten minutes and five seconds|timer 4205
+-|my brother says start the oven timer for nineteen minutes|clock
+-|bring it down by eleven minutes|clock
+-|an alarm plus a timer of seventeen minutes|clock
+# every example the clock itself shows
+-|ten minute timer|timer 600
+-|ten minute pasta timer|timer 600 pasta
+t|five more|timer 900
+-|wake me up at six forty|alarm 6:40
+-|what time is it|clock
+-|start a pomodoro|pomodoro
+-|remind me in an hour|timer 3600
+-|count down from ten|timer 10
+# any number before "minute timer"
+-|i need a one minute timer|timer 60
+-|i need a twenty five minute timer|timer 1500
+-|i want a forty three second timer|timer 43
+-|can i get a two hour timer please|timer 7200
+-|i need a seventeen minute timer for the lasagna|timer 1020 lasagna
+-|do not start any timer for three hours|clock
+-|so do not start any timer for three hours|clock
+-|just fifty five thanks|clock
+-|he said set a timer for ten minutes|clock

@@ -1,0 +1,56 @@
+-|start a timer for eleven minutes|eleven minutes, Starting now.
+-|put on a timer for ninety minutes|one hour, thirty minutes, Starting now.
+-|count down from ten|ten seconds, Starting now.
+-|remind me in twenty five minutes to call mom|I'll remind you in twenty five minutes,
+t+|five more minutes|Okay, twelve minutes, left.
+t+|how much time is left|seven minutes, thirty five seconds, left.
+t|make it twenty minutes|Okay, twenty minutes,
+t|hold on a second|Paused.
+t|continue|Okay, going on.
+t|cancel the timer|Timer cancelled.
+t|stop|Timer cancelled.
+t|cancel everything|All cleared.
+-|cancel the timer|No timer is running.
+-|what time is it|It's ten, twenty four,
+-|wake me up at six forty|Alarm set for six, forty, A M.
+-|wake me up at half past six|Alarm set for six, thirty, A M.
+-|put an alarm on eight oh five p m|Alarm set for eight, oh five, P M.
+a|when is my alarm|Your alarm is set for seven, A M.
+a|cancel my alarm|Alarm off.
+-|cancel my alarm|No alarm is set.
+-|time me|Stopwatch started.
+w+|stop the stopwatch|Stopped. two minutes, twenty five seconds,
+w+|how long has the stopwatch been running|two minutes, twenty five seconds, so far.
+-|start a pomodoro|Let's focus.
+f|skip|Time for a break.
+f|stop|Pomodoro stopped.
+-|what can you do|Just talk to me. Say: ten minute pasta timer. Wake me up at six forty. How long is left? Or, start a pomodoro.
+t|WAIT 601|Time's up!
+n|WAIT 601|Your pasta is ready.
+f|WAIT 1501|Time for a break.
+a|WAIT 30970|
+# talk in the room gets no word; only who pressed to talk hears that it was not understood
+-|blue is a nice colour for a car|
+p|blue is a nice colour for a car|
+p|blue is a nice colour for a car / ...|Sorry, could you say that again?
+p|blue is a nice colour for a car / my sister has two dogs|Sorry, could you say that again?
+p|start a countdown / five seconds|five seconds, Starting now.
+p|start a countdown / for five seconds|five seconds, Starting now.
+p|start a pasta timer / nine minutes|nine minutes, Starting now.
+p|set a timer for / ten minutes|ten minutes, Starting now.
+p|set a timer / ...|For how long?
+p|set a timer / ... / twelve minutes|twelve minutes, Starting now.
+p|please wake me at / six forty in the morning|Alarm set for six, forty, A M.
+p|set an alarm / ...|For what time?
+p|start a / start a five second timer|five seconds, Starting now.
+p|blue is a nice car / five minute timer|five minutes, Starting now.
+t|start a countdown / five seconds|five seconds, Starting now.
+p|start a five second countdown|five seconds, Starting now.
+t|he told me it was fine|
+-|the pizza needs twelve minutes|
+p|the pizza needs twelve minutes|twelve minutes, Starting now.
+-|two|
+w+|close the stopwatch|Stopwatch closed. two minutes, twenty five seconds,
+w+|exit stopwatch|Stopwatch closed. two minutes, twenty five seconds,
+w+|turn the stopwatch off|Stopwatch closed. two minutes, twenty five seconds,
+w+|kick off the stopwatch|Stopwatch started.

@@ -1,0 +1,124 @@
+#include "pip_words.h"
+#include "pip_more.h"
+#include "pip_say.h"
+#include <stdio.h>
+#include <string.h>
+static void clean(const char *t, char *o, int cap) {  // small letters and apostrophes, "a.m." in two letters, o'clock in two words
+    char b[420]; int n = 0; for (; *t && n < (int)sizeof b - 1; t++) b[n++] = *t >= 'A' && *t <= 'Z' ? *t + 32 : (*t >= 'a' && *t <= 'z') || *t == '\'' ? *t : ' ';
+    b[n] = 0; int k = 0; for (char *save, *w = strtok_r(b, " ", &save); w; w = strtok_r(NULL, " ", &save)) { const char *v = !strcmp(w, "am") ? "a m" : !strcmp(w, "pm") ? "p m" : !strcmp(w, "o'clock") ? "o clock" : w; int l = strlen(v); if (k + l + 2 > cap) break; if (k) o[k++] = ' '; memcpy(o + k, v, l); k += l; }
+    o[k] = 0;
+}
+// Everyday ways to say it that the text step was not taught, in words that it knows.
+static void known(char *t, int cap) {
+    static const char *const W[][2] = {{"resume the timer", "continue the timer"}, {"resume timer", "continue the timer"}, {"resume my timer", "continue the timer"}, {"unpause the timer", "continue the timer"}, {"unpause", "continue"}, {"what's the time", "what time is it"}, {"whats the time", "what time is it"}, {"what is the time", "what time is it"}, {"what time is my alarm", "when is my alarm"}, {"stopwatch", "start stopwatch"}, {"start a break", "take a break"}, {"alarm off", "cancel the alarm"}};
+    for (unsigned i = 0; i < sizeof W / sizeof *W; i++) if (!strcmp(t, W[i][0])) { strncpy(t, W[i][1], cap - 1); t[cap - 1] = 0; return; }
+    { const int n = strlen(t); if (n > 7 && !strcmp(t + n - 7, " please")) t[n - 7] = 0; }
+    char *m = strstr(t, " more "), o[420]; if (!m || m == t) return;  // "five more minutes" -> "add five minutes"
+    const char *u = m + 6; if (strcmp(u, "minute") && strcmp(u, "minutes") && strcmp(u, "second") && strcmp(u, "seconds") && strcmp(u, "hour") && strcmp(u, "hours")) return;
+    const bool add = !strncmp(t, "add ", 4) || !strncmp(t, "give me ", 8); const char *n = !strncmp(t, "add ", 4) ? t + 4 : add ? t + 8 : t; if (snprintf(o, sizeof o, "add %.*s %s", (int)(m - n), n, u) < cap) strcpy(t, o);
+}
+void pip_words_fix(const char *heard, char *text, int cap) { char b[420]; clean(heard, b, sizeof b); text[0] = 0; if (b[0]) { pip_text_repair(b, text, cap); known(text, cap); } }
+bool pip_words_hint(const char *t) {  // the words so far sound like something for the clock
+    static const char *const H[] = {"timer", "alarm", "stopwatch", "pomodoro", "minute", "second", "hour", "set ", "start", "stop", "pause", "resume", "continue", "cancel", "add ", "wake", "remind", "snooze", "skip", "how long", "how much", "what time", "what's the time", "count", "let me know", "tell me when", "what can", "help", "time me", "volume", "louder", "quieter"}; for (unsigned i = 0; i < sizeof H / sizeof *H; i++) if (strstr(t, H[i])) return true;
+    return false;
+}
+static bool lone(const char *t) {  // one word alone is a scrap of talk ("two" began a timer, "alarm" cancelled one), except the words that are an order by themselves
+    static const char *const W[] = {"stop", "pause", "resume", "continue", "snooze", "lap", "cancel", "reset", "restart", "skip", "repeat"}; while (*t == ' ') t++; int n = strlen(t); while (n && (t[n - 1] == ' ' || t[n - 1] == '.')) n--; if (!n || memchr(t, ' ', n)) return false;
+    for (unsigned i = 0; i < sizeof W / sizeof *W; i++) if ((int)strlen(W[i]) == n && !strncmp(t, W[i], n)) return false;
+    return true;
+}
+static bool early(const char *t, int hour) { return strstr(t, "morning") || (hour > 4 && hour < 12 && (strstr(t, "wake") || strstr(t, "get up") || strstr(t, "be up"))); }  // "wake me at six thirty", said in the afternoon, is not this evening
+static pip_do_t plain(const pip_command_t *c) { pip_do_t d = PIP_DO(pip_intent_name(c->intent)); d.seconds = c->duration_s; d.from_s = c->from_s; d.work_s = c->work_s; d.short_s = c->short_break_s; d.long_s = c->long_break_s; d.rounds = c->rounds; d.all = PIP_COMMAND_ALL(*c); d.hour = c->hour; d.minute = c->minute; d.half = c->meridiem; d.day = PIP_COMMAND_DAY(*c); strncpy(d.name, c->name, sizeof d.name - 1); return d; }
+void pip_words_act(pip_clock_t *k, const char *text, const pip_result_t *r) {
+    if (lone(text)) return;
+    if (r->outcome == PIP_CLARIFY) pip_clock_again(k, text);
+    if (r->outcome == PIP_COMMAND) for (int i = 0; i < r->count; i++) { pip_do_t d = plain(&r->commands[i]); if (d.hour >= 0 && d.hour < 13 && !d.half && early(text, d.hour)) d.half = 1; if (!d.half && d.hour > 0 && d.hour < 12 && !d.day) d.guess = !strstr(text, "wake") && !strstr(text, "get up") && !strstr(text, "up at") && !strstr(text, "sleep") && !strstr(text, "morning"); if (!pip_clock_do(k, &d)) break; }
+}
+
+static bool order(const pip_result_t *r) { return r->outcome == PIP_COMMAND; }
+static void none(bool on) { (void)on; }
+// The one volume: "louder", "volume four", "turn the volume down", "mute". Short sentences only; "turn it down" may mean the TV, so only after the key.
+static bool same(const char *t, const char *const *of) { for (; *of; of++) if (!strcmp(t, *of)) return true; return false; }
+// the ear writes "volume four" as "volume for" and, with some voices, "bulume five": said right again. Only loudness() reads this, and it takes no other words
+static int apart(const char *a, const char *b) { const int n = strlen(a), m = strlen(b); if (n > 12 || m > 12) return 9; int d[13][13]; for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) { if (!i || !j) { d[i][j] = i + j; continue; } int v = d[i - 1][j - 1] + (a[i - 1] != b[j - 1]); if (d[i - 1][j] + 1 < v) v = d[i - 1][j] + 1; if (d[i][j - 1] + 1 < v) v = d[i][j - 1] + 1; d[i][j] = v; } return d[n][m]; }
+static void volume_words(char *t, int cap) {
+    static const char *const NOT[] = {"value", "column", "plume", "vole", "volt", "cologne", 0}, *const ALSO[] = {"bullme", "bullum", "vollem", 0}, *const LIKE[][2] = {{"for", "four"}, {"fore", "four"}, {"floor", "four"}, {"forth", "four"}, {"fourth", "four"}, {"to", "two"}, {"too", "two"}, {"won", "one"}, {"tree", "three"}, {"free", "three"}, {"fife", "five"}, {"fine", "five"}, {"fire", "five"}};
+    char b[420], o[420], *save; if (strlen(t) > 60 || strstr(t, " is ")) return; snprintf(b, sizeof b, "%s", t); int k = 0, at = -1, i = 0; bool verb = false; o[0] = 0;
+    for (char *w = strtok_r(b, " ", &save); w; i++) {
+        char *next = strtok_r(NULL, " ", &save); if (at < 0 && strlen(w) > 3 && ((apart(w, "volume") < 3 && !same(w, NOT)) || same(w, ALSO))) { w = "volume"; at = i; } else if (at < 0) verb = true;
+        else if (!next && !(verb && i == at + 1 && !strcmp(w, "to"))) for (unsigned q = 0; q < sizeof LIKE / sizeof *LIKE; q++) if (!strcmp(w, LIKE[q][0])) { w = (char *)LIKE[q][1]; break; }  // "set the volume to" is not finished
+        k += snprintf(o + k, sizeof o - k, k ? " %s" : "%s", w); w = next;
+    } if (at >= 0) snprintf(t, cap, "%s", o);
+}
+static int loudness(const char *heard, bool meant) {
+    static const char *const UP[] = {"louder", "speak louder", "talk louder", "a bit louder", "a little louder", "a little bit louder", "make it louder", "be louder", "louder please", 0}, *const DOWN[] = {"quieter", "speak quieter", "talk quieter", "a bit quieter", "a little quieter", "a little bit quieter", "make it quieter", "be quieter", "softer", "you're too loud", "you are too loud", 0},
+        *const UP2[] = {"speak up", "turn it up", "i can't hear you", "turn it up a bit", "turn it up a little", "talk up", "crank it up", "speak up a bit", "speak up a little", "speak up a little bit", "it's too quiet", "too quiet", "you're too quiet", 0}, *const DOWN2[] = {"turn it down", "too loud", "not so loud", "turn it down a bit", "turn it down a little", "it's too loud", "quiet down", "quiet down a bit", "lower your voice", "dial it down", "tone it down", "not so loud", "keep it down", 0}, *const OFF[] = {"mute", "mute yourself", "voice off", "answers off", "turn off your voice", "turn your voice off", 0}, *const ON[] = {"unmute", "unmute yourself", "voice on", "answers on", "turn on your voice", "turn your voice on", 0},
+        *const N[] = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"}, *const BEFORE[] = {"please ", "okay ", "hey ", "can you ", "could you ", "would you ", "please "};
+    char b[420], *t = b; clean(heard, b, sizeof b); for (int i = 0; i < 7; i++) if (!strncmp(t, BEFORE[i], strlen(BEFORE[i]))) t += strlen(BEFORE[i]); int n = strlen(t); if (n > 7 && !strcmp(t + n - 7, " please")) t[n -= 7] = 0; volume_words(t, sizeof b - (t - b));
+    if (same(t, UP) || (meant && same(t, UP2))) return 1; if (same(t, DOWN) || (meant && same(t, DOWN2))) return -1; if (same(t, OFF)) return PIP_VOL_MUTE; if (same(t, ON)) return PIP_VOL_TALK;
+    int words = 0, to = 0, by = 0; bool vol = false; char *save; for (char *w = strtok_r(t, " ", &save); w; w = strtok_r(NULL, " ", &save)) {
+        words++; if (!strcmp(w, "volume")) { vol = true; continue; } static const char *const SKIP[] = {"set", "the", "your", "to", "turn", "at", "make", "level", "put", "a", "bit", "little", "notch", "it", "is", "change", "bring", "go", "way", "all", "some", "crank", "dial", "bump", "drop", "whisper", "it's", 0}, *const HIGH[] = {"up", "louder", "higher", "raise", "increase", "boost", 0}, *const LOW[] = {"down", "lower", "quieter", "decrease", "reduce", 0}, *const MOST[] = {"full", "maximum", "max", "highest", 0}, *const LEAST[] = {"minimum", "lowest", 0};
+        int k = 0; while (k < 10 && strcmp(w, N[k])) k++; if (k < 10) to = k + 1; else if (same(w, HIGH)) by = 1; else if (same(w, LOW)) by = -1; else if (same(w, MOST)) to = 5; else if (same(w, LEAST)) to = 1; else if (!same(w, SKIP)) return 0;  /* another word: about something else */
+    }
+    return !vol || words > 7 ? 0 : to ? PIP_VOL_AT + (to > 5 ? 5 : to) : by;
+}
+static int loudness2(const char *heard, bool meant) {  // "speak louder i can't hear you over the fan", "it's too loud turn it down"
+    int v = loudness(heard, meant); if (v || !meant) return v; char b[420], t[420]; clean(heard, b, sizeof b); if (strstr(b, " and ")) return 0; if (!pip_tidy(b, t, sizeof t)) snprintf(t, sizeof t, "%s", b); if ((v = loudness(t, true))) return v; static const char *const CUT[] = {" it's ", " i can't ", " i'm ", " because ", " so ", " the ", " turn it ", " speak ", " set volume ", " my ", " i ", 0};
+    for (const char *const *l = CUT; *l; l++) for (char *p = t; (p = strstr(p, *l)); p++) { char a[420]; snprintf(a, sizeof a, "%.*s", (int)(p - t), t); if (strstr(p, " tv") || strstr(p, " music") || strstr(p, " radio")) return 0; if ((v = loudness(a, true)) || (v = loudness(p + 1, true))) return v; } return 0;
+}
+static bool is_help(const char *how) { return !strcmp(how, "help"); }
+static bool now_runs;  // for read_one
+static bool read_one(const char *t, pip_do_t *d) {  // one plain sentence, not carried out
+    static pip_result_t r; static char p[300]; char name[32] = ""; { const int v = loudness(t, true); if (v) { *d = (pip_do_t)PIP_DO("volume"); d->seconds = v; return true; } if (!strcmp(t, "what time is it")) { *d = (pip_do_t)PIP_DO("clock.query_time"); return true; } } int how = pip_natural(t, true, now_runs, p, sizeof p, name, sizeof name); if (how) pip_text_understand(p, &r); else { pip_text_understand(t, &r); if (!order(&r)) { how = pip_natural(t, false, now_runs, p, sizeof p, name, sizeof name); if (how != 1) return false; pip_text_understand(p, &r); } }
+    if (!order(&r) || r.count != 1) return false; *d = plain(&r.commands[0]); if (d->hour >= 0 && d->hour < 13 && !d->half && early(t, d->hour)) d->half = 1; if (!d->name[0]) snprintf(d->name, sizeof d->name, "%s", name); return true;
+}
+static bool rich(pip_clock_t *c, const char *text, bool meant, void (*take)(bool)) {  // pip_more: several orders, reminders, days, questions; answers too
+    static pip_clock_t k; pip_do_t d[3]; take(true); k = *c; take(false); now_runs = pip_clock_runs(&k) || k.timer[k.front].on; const int n = pip_more(text, &k, meant, read_one, d, 3); if (!n) return false;
+    take(true); int16_t all[24]; int m = 0; const unsigned no = c->say_no; bool ask = false;
+    for (int i = 0; i < n; i++) { c->say_n = 0; if (!strcmp(d[i].intent, "volume")) { c->volume = d[i].seconds; c->did[0] = 0; continue; } const bool ok = pip_clock_do(c, &d[i]); if (!strcmp(d[i].intent, "clock.date") || !strcmp(d[i].intent, "timer.ends")) snprintf(c->did, sizeof c->did, "%s", d[i].intent); pip_say_answer(c, "rich", meant); if (m && c->say_n) m = pip_say_join(all, m); for (int q = 0; q < c->say_n && m < 24; q++) all[m++] = c->say[q]; ask |= c->fix_ask; if (!ok) break; }
+    memcpy(c->say, all, sizeof all); c->say_n = m; c->say_no = no + (m > 0); take(false); return true;
+}
+static const char *hear(pip_clock_t *c, const char *heard, bool meant, void (*take)(bool), pip_result_t *r, char *text, int cap) {
+    if (!take) take = none; memset(r, 0, sizeof *r); r->outcome = PIP_REJECT; pip_words_fix(heard, text, cap); if (!text[0]) return "nothing";
+    { const int v = c->ring ? 0 : loudness2(heard, meant); if (v) { take(true); c->volume = v; c->did[0] = 0; take(false); clean(heard, text, cap); return "volume"; } take(true); c->volume = 0; take(false); }
+    static const char *const HELP[] = {"what can you do", "what can i say", "what do you do", "what can i ask", "how do you work", "how does this work", "what can i do", "help me", "show help", "i need help"}; if (!strcmp(text, "help")) return "help"; for (unsigned i = 0; i < sizeof HELP / sizeof *HELP; i++) if (strstr(text, HELP[i]) && strlen(text) < strlen(HELP[i]) + 12) return "help";
+    char plain[300], name[32]; if (!strncmp(text, "tell ", 5) && strncmp(text, "tell me", 7) && strncmp(text, "tell us", 7)) return "talk";  /* "tell sarah i'll be there in twenty minutes" */ take(true); c->did[0] = 0; if (!meant && !c->ring && pip_clock_runs(c) && (!strcmp(text, "never mind") || !strcmp(text, "forget it") || !strcmp(text, "that's enough"))) { take(false); return "talk"; }  /* said to somebody else */ const bool known = pip_clock_phrase(c, text), runs = pip_clock_runs(c) || c->timer[c->front].on; take(false); if (known) return "phrase"; if (!c->ring || c->ring == 2 || c->ring == 3) { if (rich(c, text, meant, take)) return "rich"; }
+    int how = pip_natural(text, true, runs, plain, sizeof plain, name, sizeof name); if (how) pip_text_understand(plain, r); else {
+        pip_text_understand(text, r); if (order(r) && lone(text)) { r->outcome = PIP_REJECT; return "one word"; }
+        if (!order(r)) { static pip_result_t p; how = pip_natural(text, false, runs, plain, sizeof plain, name, sizeof name); if (how) { pip_text_understand(plain, &p); if (order(&p)) *r = p; else how = 0; } }
+    }
+    if (how && order(r) && !r->commands[0].name[0] && !strcmp(pip_intent_name(r->commands[0].intent), "timer.start")) snprintf(r->commands[0].name, sizeof r->commands[0].name, "%s", name);
+    take(true); if (how == 2 && !meant && order(r)) { pip_do_t d = PIP_DO(pip_intent_name(r->commands[0].intent)); d.seconds = r->commands[0].duration_s; d.hour = r->commands[0].hour; d.minute = r->commands[0].minute; d.half = r->commands[0].meridiem; d.day = PIP_COMMAND_DAY(r->commands[0]); snprintf(d.name, sizeof d.name, "%s", r->commands[0].name); if (pip_clock_runs(c)) { take(false); return "talk"; } pip_clock_ask(c, &d); take(false); return "asked"; }
+    pip_words_act(c, text, r); take(false); return how ? "natural" : order(r) ? "plain" : r->outcome == PIP_CLARIFY ? "unclear" : "no";
+}
+static bool missed(const char *how), whole(const char *t);
+static const char *hear3(pip_clock_t *c, const char *heard, bool meant, void (*take)(bool), pip_result_t *r, char *text, int cap) {  // as said, then tidied up, then from where the order begins
+    const char *how = hear(c, heard, meant, take, r, text, cap); if (!missed(how)) return how; const char *first = how; static pip_result_t r2; char b[420], t[420], o[420], x[420]; const pip_result_t r1 = *r; clean(heard, b, sizeof b); static const char *const NOT[] = {"not", "don't", "never", "didn't", "doesn't", "wouldn't", "shouldn't", "without", "can't", "won't", 0}; { char q[420]; snprintf(q, sizeof q, "%s", b); char *save; bool no = false; int at = 0; for (char *w = strtok_r(q, " ", &save); w && at < 4; w = strtok_r(NULL, " ", &save), at++) no |= same(w, NOT); if (no) return first; }  /* "do not set a timer": no second guess */
+    bool tidy = pip_tidy(b, t, sizeof t); if (!meant && tidy && (!whole(t) || lone(t))) tidy = false;  /* in the room only a clear order */
+    if (tidy) { how = hear(c, t, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
+    if (pip_from_order(tidy ? t : b, meant, o, sizeof o)) { how = hear(c, o, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
+    if (meant && pip_cut_tail(tidy ? t : b, o, sizeof o)) { how = hear(c, o, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
+    *r = r1; return first;
+}
+static bool missed(const char *how) { return !strcmp(how, "no") || !strcmp(how, "unclear") || !strcmp(how, "one word"); }
+static bool whole(const char *t) { static const char *const W[] = {"timer", "alarm", "set ", "start", "stop", "cancel", "pause", "wake", "remind", "count"}; for (unsigned i = 0; i < sizeof W / sizeof *W; i++) if (strstr(t, W[i])) return true; return false; }  // begins an order of its own
+static bool begun(const char *t) {  // an order that only lacks its time: "set an alarm for", "remind me to call mom"
+    static const char *const HEAD[] = {"set a timer", "set an alarm", "start a timer", "set the alarm", "set my alarm", "wake me", "remind me to ", "remind me in", "remind me at", "i need a timer", "i need an alarm", "start a countdown", "add", 0}; int n = strlen(t), words = 1; for (const char *p = t; *p; p++) words += *p == ' '; if (words > 7 || words < 2) return false; const char *last = strrchr(t, ' ') + 1; static const char *const OPEN[] = {"for", "at", "to", "in", "and", 0};
+    for (const char *const *l = HEAD; *l; l++) if (!strncmp(t, *l, strlen(*l))) { static const char *const N[] = {"minute", "hour", "second", "tomorrow", 0}; for (const char *const *q = N; *q; q++) if (strstr(t, *q)) return false; return same(last, OPEN) || strncmp(*l, "add", 3); } (void)n; return false;
+}
+void pip_words_forget(pip_clock_t *c) { c->stage = 0; c->part[0] = 0; }
+bool pip_words_giveup(pip_clock_t *c) { if (c->stage != 1) { pip_words_forget(c); return false; } c->stage = 2; pip_say_ask(c, c->part); return true; }
+const char *pip_words_hear(pip_clock_t *c, const char *heard, bool meant, void (*take)(bool), pip_result_t *r, char *text, int cap) {
+    if (!take) take = none; if (!meant && (c->stage != 3 || c->now > c->part_until)) pip_words_forget(c); if (meant && c->stage == 3) pip_words_forget(c); char now[420], both[640]; const char *how; clean(heard, now, sizeof now); const bool join = c->stage && c->part[0] && pip_words_hint(c->part) && now[0]; snprintf(both, sizeof both, "%s %s", c->part, now);
+    if (join && !whole(now)) { how = hear3(c, both, meant, take, r, text, cap); if (missed(how)) how = hear3(c, heard, meant, take, r, text, cap); }
+    else { how = hear3(c, heard, meant, take, r, text, cap); if (join && missed(how)) how = hear3(c, both, meant, take, r, text, cap); }
+    take(true); if (is_help(how)) c->did[0] = 0;
+    if (meant && missed(how)) {
+        const int stage = c->stage; snprintf(c->part, sizeof c->part, "%.199s", join ? both : now); c->did[0] = 0;
+        if (!stage) { c->stage = 1; how = "more"; } else if (stage == 1) { pip_words_giveup(c); how = "ask"; } else { pip_words_forget(c); pip_say_answer(c, how, meant); }
+    } else if (!meant && missed(how) && ((r->outcome == PIP_CLARIFY && whole(now)) || begun(now))) {  // always listening: "set a timer for" ... "ten minutes"
+        snprintf(c->part, sizeof c->part, "%.199s", now); c->stage = 3; c->part_until = c->now + 9000; c->did[0] = 0; how = "half"; const bool hour = strstr(now, "alarm") || strstr(now, "wake me") || strstr(now, "remind me"), len = strstr(now, "timer") || strstr(now, "countdown"); if (hour || len) pip_clock_tell(c, hour ? "For what time?" : "For how long?", "Just say the rest"); 
+    } else if (strcmp(how, "nothing")) { pip_words_forget(c); if (strcmp(how, "volume") && strcmp(how, "rich")) pip_say_answer(c, how, meant); }
+    if (c->fix_ask && meant && !missed(how)) how = "ask";
+    take(false); return how;
+}

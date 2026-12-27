@@ -1,0 +1,6 @@
+# Name, Type, SubType, Offset, Size
+nvs,      data, nvs,   0x9000,   0x5000
+app,      app,  factory, 0x10000, 0x400000
+ear,      data, 0x80,  0x410000, 0x5C0000
+pictures, data, 0x81,  0x9D0000, 0x2F0000
+voice,    data, 0x82,  0xCC0000, 0x300000

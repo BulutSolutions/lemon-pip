@@ -1,0 +1,319 @@
+# state|sentence|expected; written by Gemini 2026-12-26 for measuring, sets A and B were seen while the rules were made, C only afterwards
+# set a
+idle|i'm putting the bread in it needs thirty five minutes|timer 2100 bread
+idle|what time is it right now|tell time
+idle|start a stopwatch please|stopwatch start
+idle|remind me in twenty minutes to take the clothes out of the washer|reminder 1200
+idle|can you turn the volume up a little bit|volume up
+idle|start a pomodoro|pomodoro
+idle|do you know what today's date is|tell date
+idle|no i told sarah we'd meet at four thirty p m not five|none
+timer|how much time is left on that|tell left
+timer|add three minutes to it please|left 720
+timer|pause the timer for a sec|pause
+timer|when does this timer finish|tell end
+timer|actually cancel the timer never mind|cancel timer
+timer|restart it from the beginning|restart
+pasta|take two minutes off the pasta timer|left 420
+pasta|hey how long left on the pasta|tell left
+pasta|stop the pasta timer|cancel timer
+alarm|turn off my alarm|cancel alarm
+idle|tea needs ten wait no twelve minutes|timer 720 tea
+idle|uh so i need to remember at four p m to call the dentist about my tooth|reminder 7200
+idle|let's do a pomodoro with forty minutes work and ten minutes break|pomodoro 2400 600
+idle|it's too loud turn it down|volume down
+idle|put volume to eight no sorry five|volume 5
+idle|i need to boil eggs for seven minutes and also tell me the time|timer 420 eggs + tell time
+pasta|pause the pasta and turn the volume down|pause + volume down
+idle|the recipe calls for two cups of flour and three eggs|none
+idle|uh timer for ninety seconds|timer 90
+idle|put a rice timer for eighteen minutes|timer 1080 rice
+idle|make alarm every day at eight a m|alarm 08:00 everyday
+idle|at five thirty p m remind me to feed the cat|reminder 12600
+idle|um what's the date today|tell date
+idle|begin stopwatch now|stopwatch start
+timer|resume|resume
+timer|subtract one minute from the timer|left 480
+pasta|add five minutes to pasta and tell me when it ends|left 840 + tell end
+alarm|cancel the alarm and set a new one for eight thirty a m|cancel alarm + alarm 08:30
+idle|my sister's flight lands at nine fifteen p m tonight|none
+idle|can you put twenty five minutes on for laundry|timer 1500 laundry
+idle|let's see i'm stepping out to walk the dog so set a forty five minute timer|timer 2700
+idle|please give me an alarm for ten p m tonight|alarm 22:00
+idle|remind me in an hour to check the roast|reminder 3600
+idle|speak louder i can't hear you over the fan|volume up
+idle|set volume to three|volume 3
+timer|hold on pause it|pause
+pasta|how soon will the pasta be done|tell end
+pasta|keep going with the pasta timer|resume
+alarm|do i have an alarm on right now|tell alarm
+alarm|scratch that alarm i don't need to get up early|cancel alarm
+idle|uh let's run a thirty minute work five minute break pomodoro|pomodoro 1800 300
+idle|clock what time is it now|tell time
+idle|two tablespoons of olive oil should be enough for the pan|none
+idle|time my plank starting now|stopwatch start
+idle|two hours timer for the stew please|timer 7200 stew
+idle|um remind me in fifteen wait no ten minutes to stretch|reminder 600
+idle|if you would be so kind set an alarm for uh five forty five p m|alarm 17:45
+idle|every saturday at ten thirty a m wake me up|alarm 10:30 sat
+idle|tell me today's day and date|tell date
+timer|give me another four minutes on this timer|left 780
+timer|kill the timer and start a fifteen minute one|cancel timer + timer 900
+pasta|take off four minutes from the pasta|left 300
+pasta|unpause pasta|resume
+alarm|turn the volume up and tell me when the alarm is|volume up + tell alarm
+idle|wait did you leave the keys on the counter at six|none
+idle|chicken needs forty minutes in the oven|timer 2400 chicken
+idle|half an hour timer please|timer 1800
+idle|remind me tomorrow at nine a m to water the plants|reminder 68400
+idle|lower the volume a notch|volume down
+idle|make the volume eight|volume 8
+idle|start pomodoro please|pomodoro
+idle|tell me the time and also set a four minute coffee timer|tell time + timer 240 coffee
+timer|how many minutes are remaining|tell left
+pasta|hey pass me the salt will you|none
+pasta|restart the pasta timer|restart
+pasta|freeze the pasta timer for a moment|pause
+alarm|is my alarm still set for tomorrow morning|tell alarm
+idle|set a sunday alarm for eleven a m|alarm 11:00 sun
+idle|give me a reminder in forty five seconds to flip the pancake|reminder 45
+idle|let's track how long this takes start stopwatch|stopwatch start
+idle|put fifty minutes study and ten minutes rest for pomodoro|pomodoro 3000 600
+timer|scrap this timer|cancel timer
+idle|he's only twelve years old he can't stay up past midnight|none
+idle|please make timer three minutes for soup|timer 180 soup
+idle|i'm gonna nap set a twenty five minute timer|timer 1500
+idle|tuesday alarm at six fifteen a m|alarm 06:15 tue
+idle|thursday morning eight a m alarm please|alarm 08:00 thu
+idle|remind me at three fifteen p m to join the call|reminder 4500
+idle|what's the current time|tell time
+idle|my nephew turns seven next month i think|none
+idle|quiet down a bit|volume down
+alarm|i paid forty dollars for that jacket last week|none
+pasta|what clock time will the pasta finish|tell end
+pasta|change what's left on the pasta to six minutes|left 360
+alarm|delete the alarm|cancel alarm
+idle|could you start a two minute timer and also start the stopwatch|timer 120 + stopwatch start
+idle|ring every day at noon please|alarm 12:00 everyday
+idle|could you wake me at midnight|alarm 00:00
+idle|we used to wake up at five in the morning on the farm|none
+idle|um can you set volume to one it's late|volume 1
+timer|don't touch the stove it's still hot|none
+idle|in ninety minutes remind me to take my medicine|reminder 5400
+idle|there's a train at ten past three if we hurry|none
+# set b
+idle|just slid the sourdough into the oven it's gonna need thirty eight minutes|timer 2280 sourdough
+idle|um could you watch ninety seconds for my green tea|timer 90 tea
+idle|count down four and a half minutes please|timer 270
+timer|keep another clock going for twelve minutes for the broccoli|timer 720 broccoli
+pasta|start a second one for six minutes call it garlic|timer 360 garlic
+idle|set a timer for fifteen no make that eighteen minutes for the cookies|timer 1080 cookies
+alarm|give me forty five seconds on the counter|timer 45
+idle|i'm steeping coffee for four minutes hold on make it five actually|timer 300 coffee
+pasta|we also need twenty five minutes on rice|timer 1500 rice
+idle|please make run one timer for seven minutes|timer 420
+idle|let's do an hour and fifteen minutes for the roast|timer 4500 roast
+timer|tack another three minutes onto that|left 720
+pasta|give the pasta two more minutes wait no make it four more|left 780
+timer|shave ninety seconds off the timer|left 450
+pasta|oh they're nearly done knock five minutes off|left 240
+timer|actually jump it straight down to three minutes left|left 180
+pasta|extend that by ten minutes please|left 1140
+timer|cut four minutes out of what's remaining|left 300
+pasta|set the rest of the pasta time to six minutes|left 360
+timer|add one minute more and tell me when it'll go off|left 600 + tell end
+pasta|how much longer on those noodles|tell left
+timer|what time is that thing gonna beep|tell end
+pasta|clock check how many minutes are still sitting on the pasta|tell left
+timer|at what hour does this finish|tell end
+timer|hold on freeze the countdown for a sec|pause
+pasta|stop counting for a moment i need to stir|pause
+pasta|unpause the pasta clock please|resume
+timer|oh i messed up start that ten minutes over from the top|restart
+pasta|never mind the water boiled over kill the pasta timer|cancel timer
+timer|scrap it i already pulled the pan off|cancel timer
+pasta|take it back to the beginning and run it again|restart
+idle|what's the clock say right now|tell time
+alarm|goodness my glasses aren't on could you read me the time|tell time
+timer|tell to me today what is the date|tell date
+idle|which day of the month are we on|tell date
+pasta|give me the current hour and also how much time is left|tell time + tell left
+idle|um what's the day and the time|tell date + tell time
+timer|halt that and put the volume down a notch|pause + volume down
+pasta|resume it and let me know when it finishes|resume + tell end
+idle|wake me up at half past six in the morning|alarm 06:30
+idle|i need a morning buzz at seven fifteen every single day|alarm 07:15 everyday
+alarm|switch my wake up call to eight o'clock on weekdays|alarm 08:00 weekdays
+idle|ring for me at nine forty five on sunday please|alarm 09:45 sun
+idle|set an afternoon chime for four twenty p m|alarm 16:20
+alarm|what hour is my alarm set for|tell alarm
+alarm|i don't need to get up early tomorrow wipe the alarm|cancel alarm
+idle|um put an alarm at five fifty a m no wait six oh five a m on monday|alarm 06:05 mon
+alarm|check when the alarm goes off and make it a bit louder|tell alarm + volume up
+idle|put a friday alarm on for ten past eleven at night|alarm 23:10 fri
+idle|buzz me every morning at quarter to seven|alarm 06:45 everyday
+alarm|drop the morning alarm and give me a twenty minute nap timer|cancel alarm + timer 1200 nap
+idle|put a tuesday wake up for six forty a m|alarm 06:40 tue
+idle|give me a nudge in twelve minutes to move the laundry over|reminder 720
+timer|at three fifteen p m remind me to call the dentist|reminder 4500
+idle|uh don't let me forget to take my meds in two hours|reminder 7200
+pasta|remind me at two thirty p m to turn the porch light on|reminder 1800
+idle|give me a shout in forty minutes that i have to leave|reminder 2400
+alarm|at five o'clock p m let me know to start dinner|reminder 10800
+idle|please remember me after half hour to feed the cat|reminder 1800
+idle|ping me in five oh sorry eight minutes to check my email|reminder 480
+timer|remind me at quarter to three p m about the zoom call|reminder 2700
+idle|kick off the stopwatch now|stopwatch start
+alarm|count up from zero for me i'm timing how fast i clean this desk|stopwatch start
+idle|can you open stopwatch from now|stopwatch start
+idle|let's run a pomodoro|pomodoro
+timer|start a standard study pomodoro and bring the volume up|pomodoro + volume up
+idle|give me forty five minutes of deep work and ten minute breaks|pomodoro 2700 600
+idle|yo drop a twenty minute focus session with four minute rests|pomodoro 1200 240
+alarm|let's do pomodoro fifty minutes on and ten off|pomodoro 3000 600
+idle|speak up a little bit i can barely hear you|volume up
+pasta|whoa too loud dial it down|volume down
+timer|bump the speaker level to seven|volume 7
+alarm|put your sound at level two it's late|volume 2
+idle|can you whisper at volume one|volume 1
+pasta|crank it to ten before i go in the yard|volume 10
+idle|turn the sound down a bit and tell me today's date|volume down + tell date
+idle|make a wednesday alarm for seven twenty a m and a thursday one wait no just wednesday|alarm 07:20 wed
+idle|set a saturday alarm for ten thirty in the morning|alarm 10:30 sat
+timer|is it past three yet|tell time
+idle|honey did you pick up two cartons of oat milk or just one|none
+timer|no max get off the counter you had breakfast at seven|none
+pasta|marcus this jar says simmer for twenty minutes did you add salt yet|none
+alarm|i think the doctor's appointment moved from three thirty to four p m|none
+idle|ugh i still got thirty pages left in this chapter|none
+timer|pass me the big whisk from the second drawer please|none
+idle|we left at eight fifteen and the highway was already jammed|none
+pasta|three people cancelled on friday so we only need six chairs|none
+alarm|my train pulls out at six twenty tomorrow so don't lock the porch|none
+idle|put forty grams of butter in the skillet before it smokes|none
+timer|these leftovers taste way better than last tuesday's|none
+idle|wait why are there five mugs sitting on my desk|none
+idle|i'm soaking beans overnight no wait i just need twenty five minutes for lentils|timer 1500 lentils
+pasta|add two minutes to it then cancel it wait no just subtract two minutes|left 420
+timer|restart that ten minutes and also tell me the date|restart + tell date
+alarm|is my alarm still active and what time is it now|tell alarm + tell time
+pasta|knock three minutes off the pasta and launch a five minute timer for peas|left 360 + timer 300 peas
+idle|in ten seconds remind me to grab the keys|reminder 10
+timer|how many minutes did i have left again|tell left
+idle|uh let's track how long this kettle takes to boil|stopwatch start
+alarm|forget the alarm i'm sleeping in|cancel alarm
+pasta|pause everything on the counter|pause
+timer|keep going with that countdown|resume
+idle|set a thirty minute focus block with six minute breaks|pomodoro 1800 360
+idle|remind me in one hour and ten minutes to check the porch|reminder 4200
+idle|at four forty five p m ping me to pick up sam|reminder 9900
+timer|drop the volume down to four and cancel the timer|volume 4 + cancel timer
+idle|could you ring every day at five in the morning|alarm 05:00 everyday
+pasta|when does this timer wrap up|tell end
+# set c
+idle|i'm sliding the sourdough into the oven now it'll need thirty eight minutes|timer 2280 sourdough
+idle|uh could you please give me twelve minutes for the beans|timer 720 beans
+timer|actually make that um four minutes longer on the clock please|left 780
+pasta|oh wait i forgot to turn the heat down shave two minutes off the pasta|left 420
+idle|clock please countdown for me forty five seconds only|timer 45
+pasta|hey buddy put another timer on for sauce eight minutes|timer 480 sauce
+idle|set a timer for twenty no sorry twenty five minutes for laundry|timer 1500 laundry
+timer|yo how much longer on this thing|tell left
+pasta|when's my pasta gonna be ready again|tell end
+alarm|did i leave an alarm on for tomorrow morning|tell alarm
+idle|oh dear my eyes aren't what they used to be what time have we got|tell time
+idle|wait is today the twenty sixth or twenty seventh tell me the date|tell date
+timer|hang on somebody's at the door pause it|pause
+pasta|hold the pasta for a second and turn yourself down a notch|pause + volume down
+idle|just put the kettle on remind me in six minutes so it doesn't boil dry|reminder 360
+idle|wake me up at half past six on weekdays will you|alarm 06:30 weekdays
+alarm|scratch that alarm i'm sleeping in|cancel alarm
+idle|i need an alarm every single day at quarter to eight in the morning|alarm 07:45 everyday
+idle|i have an early train on tuesday so alarm for five fifteen a m|alarm 05:15 tue
+idle|can you buzz me at three thirty p m to pick up leo from practice|reminder 5400
+idle|let's do a study block forty minutes working and ten minutes rest|pomodoro 2400 600
+idle|start a standard pomodoro please|pomodoro
+timer|start the stopwatch i wanna time how fast i chop these onions|stopwatch start
+pasta|speak up a little i've got the extractor fan going|volume up
+alarm|set your volume to three it's way too loud in here|volume 3
+timer|actually start that timer over i forgot to press start on the microwave|restart
+pasta|never mind the pasta i turned the stove off kill it|cancel timer
+pasta|okay go ahead and unpause the pasta|resume
+idle|tell sarah i'll be there in twenty minutes i'm just grabbing my coat|none
+timer|no don't touch the stove sweetie it's hot|none
+idle|um can we do a um ninety second timer for steeping the tea|timer 90 tea
+idle|i'm gonna put the roast chicken in give it an hour and twenty minutes|timer 4800 chicken
+timer|add another minute and a half onto what's left|left 630
+pasta|take ninety seconds away from the pasta please|left 450
+idle|for friday only wake me up at quarter past six in the morning|alarm 06:15 fri
+alarm|change my morning alarm to seven forty five instead and tell me the current time|alarm 07:45 + tell time
+idle|give me a nudge in three hours to take the trash bins out to the curb|reminder 10800
+timer|bobby turn the tv down to ten i can't hear grandma on the phone|none
+timer|what clock time will this finish at|tell end
+pasta|how many minutes are still on my pasta|tell left
+idle|start counting up from zero now|stopwatch start
+idle|i want to focus for twenty five minutes then chill for five|pomodoro 1500 300
+idle|drop the volume down to two everyone's asleep|volume 2
+alarm|shh quiet down a bit|volume down
+timer|wait i burned the toast cancel the timer and tell me the time|cancel timer + tell time
+idle|my nephew says i need to stretch for two minutes each morning so let's start two minutes for stretching|timer 120 stretching
+idle|uh can you ring on sunday at eight thirty a m please|alarm 08:30 sun
+idle|can you remind me at four fifteen p m to move the clothes to the dryer|reminder 8100
+pasta|bump the pasta up by five minutes it's still crunchy|left 840
+timer|knock four minutes off the timer|left 300
+idle|eighteen minutes for the brownies no wait make it twenty two minutes for brownies|timer 1320 brownies
+timer|hold on let me check the recipe pause|pause
+pasta|alright i'm back at the stove resume|resume
+timer|restart it from the top please|restart
+idle|give me a pomodoro session fifty minutes work and fifteen minutes break|pomodoro 3000 900
+alarm|what time is my alarm gonna go off|tell alarm
+pasta|pass me the wooden spoon please it's right behind the salt|none
+idle|the game starts at four thirty p m so we still have two and a half hours|none
+alarm|i spent forty bucks on groceries and half of it was cheese|none
+idle|my tea bag must sit inside for four minutes please|timer 240 tea
+idle|pop on a thirty minute nap timer and turn the volume down|timer 1800 nap + volume down
+timer|set the remaining time to seven minutes|left 420
+pasta|give me three extra minutes on pasta|left 720
+idle|hey what's the time right now i lost my glasses|tell time
+alarm|turn off that alarm for tomorrow i don't need it anymore|cancel alarm
+idle|don't let me forget in forty five minutes that the plumber is coming|reminder 2700
+idle|oh shoot i forgot my phone upstairs tell me today's date and time|tell date + tell time
+timer|kill this timer i don't need it|cancel timer
+pasta|can you tell me when the pasta finishes|tell end
+idle|start a stopwatch please i'm timing the microwave|stopwatch start
+idle|crank the volume up to eight i'm in the living room|volume 8
+timer|louder please i can't hear you over the blender|volume up
+idle|the recipe says three hundred fifty degrees for twenty minutes right|none
+idle|set an alarm for wednesday at nine a m|alarm 09:00 wed
+idle|put an alarm on for thursday morning at six ten|alarm 06:10 thu
+idle|i need a saturday alarm at ten fifteen in the morning|alarm 10:15 sat
+idle|i'm throwing the fries in the air fryer they take sixteen minutes|timer 960 fries
+pasta|also start a timer for eggs six minutes|timer 360 eggs
+timer|how many seconds are left on it|tell left
+pasta|actually reset the pasta timer back to the beginning|restart
+idle|um remind me in two hours to check my email|reminder 7200
+idle|let's kick off a pomodoro right now|pomodoro
+idle|set pomodoro for thirty five minutes focus and seven minutes break|pomodoro 2100 420
+alarm|make the clock quieter|volume down
+idle|volume six please|volume 6
+timer|wait i got a text from ben saying meet at eight p m|none
+idle|hello little box can you please wake me everyday at six zero zero in the morning|alarm 06:00 everyday
+idle|i need ten minutes wait no make it eleven minutes for rice|timer 660 rice
+pasta|freeze the pasta timer and tell me what time it is|pause + tell time
+timer|unpause that please|resume
+idle|what day is it today my brain is totally fried|tell date
+alarm|tell me if i have an alarm set and what time it is now|tell alarm + tell time
+idle|put twenty five seconds on the timer for mouthwash|timer 25 mouthwash
+pasta|add ten minutes no wait five minutes to the pasta|left 840
+idle|oh i ought to stretch my back in fifteen minutes can you tell me then|reminder 900
+idle|begin stopwatch|stopwatch start
+idle|give me an alarm at ten forty five tonight please|alarm 22:45
+timer|oh my goodness drop that timer by one minute|left 480
+idle|speak louder and tell me the date|volume up + tell date
+alarm|cancel my alarm and start a five minute coffee timer|cancel alarm + timer 300 coffee
+idle|put the volume on one i'm on a phone call|volume 1
+idle|please set timer for dumplings twelve minutes|timer 720 dumplings
+pasta|hey mom the train leaves at four thirty so don't forget your ticket|none
+alarm|did you hear me say i bought twelve apples for six dollars|none
+idle|hold on i have to take my medicine at nine every night wait did i take it|none
+pasta|just leave the keys on the counter near the microwave|none

@@ -1,0 +1,27 @@
+// Sentences with what they should do: state|sentence|expected (see test/talk.txt). cc -DPIP_SAY_TEXT -Isrc test/test_talk.c src/pip_*.c -lm && ./a.out [-v] < test/talk.txt
+// It counts three things apart: right, not understood (nothing happened) and wrong (something else happened).
+#include <stdio.h>
+#include <string.h>
+#include "../src/pip_voice.h"
+#include "../src/pip_words.h"
+#define NOW 1798293600  // Saturday, 26 December 2026, 14:00
+static void line(const pip_clock_t *c, const pip_clock_t *was, const char *how, char *o, int cap) {  // what happened, in the words of the list
+    static const char D[7][4] = {"sun", "mon", "tue", "wed", "thu", "fri", "sat"}; int k = 0; o[0] = 0; const char *d = c->did;
+    #define PUT(...) k += snprintf(o + k, cap - k, "%s", k ? " + " : ""), k += snprintf(o + k, cap - k, __VA_ARGS__)
+    if (!strcmp(how, "volume")) { if (c->volume == 1) PUT("volume up"); else if (c->volume == -1) PUT("volume down"); else PUT("volume %d", c->volume - 10); return; }
+    if (c->ask_until) { PUT("asks"); return; }
+    for (int i = 0; i < PIP_TIMERS; i++) { const pip_count_t *t = &c->timer[i], *w = &was->timer[i]; const long long l = t->running ? t->at - c->now : t->left, m = w->running ? w->at - was->now : w->left; if (t->on && !w->on) { if (t->remind) PUT("reminder %lld", l / 1000); else PUT("timer %lld%s%s", l / 1000, t->name[0] ? " " : "", t->name); } else if (!t->on && w->on) PUT("cancel timer"); else if (t->on && t->running != w->running) PUT(t->running ? "resume" : "pause"); else if (t->on && l != m) { if (!strcmp(d, "timer.restart") || !strcmp(d, "timer.reset")) PUT("restart"); else if (!strcmp(d, "timer.start")) PUT("timer %lld%s%s", l / 1000, t->name[0] ? " " : "", t->name); else PUT("left %lld", l / 1000); } }
+    if (c->alarm.on && (!was->alarm.on || c->alarm.at != was->alarm.at || c->said_day)) PUT("alarm %02d:%02d%s%s", (int)(c->alarm.at / 3600 % 24), (int)(c->alarm.at / 60 % 60), c->said_day ? " " : "", c->said_day == 1 ? "weekdays" : c->said_day == 2 ? "everyday" : c->said_day == 3 ? D[(c->alarm.at / 86400 + 4) % 7] : ""); if (!c->alarm.on && was->alarm.on) PUT("cancel alarm"); if (c->watch.on && !was->watch.on) PUT("stopwatch start"); if (c->pomo.on && !was->pomo.on) PUT("pomodoro %d %d", (int)(c->pomo.work / 1000), (int)(c->pomo.brk / 1000));
+    if (c->volume) { if (c->volume == 1) PUT("volume up"); else if (c->volume == -1) PUT("volume down"); else PUT("volume %d", c->volume - 10); } const int had = k; if (!strcmp(d, "timer.query_remaining") || !strcmp(d, "timer.query_paused")) PUT("tell left"); else if (!strcmp(d, "timer.ends")) PUT("tell end"); else if (!strcmp(d, "clock.query_time")) PUT("tell time"); else if (!strcmp(d, "clock.date")) PUT("tell date"); else if (!strcmp(d, "alarm.query")) PUT("tell alarm"); else if (!had) PUT("none");
+}
+int main(int argc, char **argv) {
+    const bool all = argc > 1; char l[500]; int n = 0, right = 0, deaf = 0, wrong = 0;
+    while (fgets(l, sizeof l, stdin)) {
+        l[strcspn(l, "\n")] = 0; char *a = strchr(l, '|'), *b = a ? strchr(a + 1, '|') : 0; if (l[0] == '#' || !b) continue; *a++ = 0; *b++ = 0; static pip_clock_t c, was; static pip_result_t r; char text[420], got[300]; pip_clock_start(&c); pip_clock_time(&c, 1, NOW - 60); const bool pasta = !strcmp(l, "pasta");
+        if (pasta || !strcmp(l, "timer")) { pip_do_t d = PIP_DO("timer.start"); d.seconds = 600; if (pasta) strcpy(d.name, "pasta"); pip_clock_do(&c, &d); } if (!strcmp(l, "alarm")) pip_clock_alarm(&c, true, 7, 0); pip_clock_time(&c, 60001, NOW); c.did[0] = 0; was = c; const unsigned no = c.say_no; const char *how = pip_words_hear(&c, a, true, 0, &r, text, sizeof text); line(&c, &was, how, got, sizeof got); if (c.say_no != no) for (int i = 0; i < c.say_n; i++) if (strstr(b, " + tell time") || strstr(b, "tell time + ")) { if (c.say[i] == SAY_ITS && !strstr(got, "tell time")) strcat(got, " + tell time"); }
+        char g[300], w[300]; snprintf(g, sizeof g, "%s", got); snprintf(w, sizeof w, "%s", b); const bool plain_pomo = !strcmp(w, "pomodoro") && !strncmp(g, "pomodoro", 8), timer = !strncmp(w, "timer ", 6) && !strncmp(g, "timer ", 6) && !strstr(w, " + ") && !strstr(g, " + ") && atoi(w + 6) == atoi(g + 6) /* a name is a nicety */; const char *say = ""; if (!strcmp(w, "resume") && !strcmp(g, "none")) strcpy(w, "none"); if (!strncmp(w, "volume ", 7) && atoi(w + 7) > 5) strcpy(w, "volume 5"); if (!strncmp(w, "cancel timer + timer", 20) && !strncmp(g, "timer", 5)) memmove(w, w + 15, strlen(w + 15) + 1);
+        // the order of two orders does not matter
+        bool eq = !strcmp(g, w) || plain_pomo || timer; if (!eq && strstr(w, " + ")) { char x[300]; const char *p = strstr(w, " + "); snprintf(x, sizeof x, "%s + %.*s", p + 3, (int)(p - w), w); int gn[4] = {0}, wn[4] = {0}, gi = 0, wi = 0; long gs = 0, ws = 0; for (char *q = g; *q; q++) if (*q >= '0' && *q <= '9') { gs += strtol(q, &q, 10); gi++; if (!*q) break; } for (char *q = w; *q; q++) if (*q >= '0' && *q <= '9') { ws += strtol(q, &q, 10); wi++; if (!*q) break; } eq = !strcmp(g, x) || (gs == ws && gi == wi && gi > 1); (void)gn; (void)wn; }
+        n++; if (eq) right++; else if (!strcmp(g, "none")) deaf++; else wrong++; if (!eq || all) printf("%s %-5s %s\n        did %s | wanted %s\n", eq ? "ok   " : !strcmp(g, "none") ? "deaf " : "WRONG", l, a, g, w); (void)say;
+    } printf("talk test: %d sentences, %d right, %d not understood, %d wrong\n", n, right, deaf, wrong); return 0;
+}

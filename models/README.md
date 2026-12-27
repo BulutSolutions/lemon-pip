@@ -1,0 +1,16 @@
+# The two models
+
+## ear.tnm: sound to words
+
+"Lemon Pip ear", 12 layers, 4 bits, 5.9 MB, English.
+
+- **License: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, together with [Lokutor's terms of use](TERMS.md). You may use, share and adapt it for non-commercial purposes, with credit and under the same license. Commercial use needs a written license from Lokutor.
+- **Credit:** Oído model by Lokutor (lokutor.com), CC BY-NC-SA 4.0. Adapted from NVIDIA's `stt_en_conformer_ctc_small` (CC BY 4.0). The full notices are in [OIDO-NOTICE.txt](OIDO-NOTICE.txt) and [LICENSE-WEIGHTS](LICENSE-WEIGHTS).
+- **What we changed:** we trained `oido_v2b.tnm` further for 4,000 steps on spoken commands for timers and alarms, with room echo and noise, then exported it again with 4 bits.
+- **Data used for that:** Timers and Such v1.0 (CC0), LibriSpeech (CC BY 4.0), the alarm and timer recordings of Meta's STOP dataset (its own license, the recordings are not part of this project), 964 computer voices made with Piper from LibriTTS and VCTK (CC BY 4.0), MUSAN noise and music (CC BY 4.0) and rooms from BUT ReverbDB (CC BY 4.0).
+
+How well it hears, measured on 818 commands from people it was not trained on (four rounds, speakers kept apart): 743 led to the right action, 16 to a wrong one, 59 were not understood. After the text repair in `src/pip_text.c` it was 765, 16 and 37.
+
+## src/pip_text_model.h: words to a command
+
+A small network (266,350 numbers) made from scratch for this project and trained on sentences we wrote with programs. GPLv3 like the rest of the source.
