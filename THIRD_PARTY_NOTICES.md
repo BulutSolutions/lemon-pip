@@ -13,3 +13,7 @@ The program is licensed under the GNU GPL v3 (see [LICENSE](LICENSE)). The parts
 | The lemon's hands start from "Hand - Stylized", Blender Studio Human Base Meshes | pictures in `assets/lemon.bin` | CC0 |
 
 The lemon character, its pictures and the four bell sounds were made for this project.
+
+## GloVe word vectors
+
+The second text model starts from the GloVe word vectors `glove-wiki-gigaword-100` by Jeffrey Pennington, Richard Socher and Christopher D. Manning (Stanford NLP). They are in the public domain (Open Data Commons Public Domain Dedication and License 1.0). Only the parts needed for about 9,000 words are inside the model. https://nlp.stanford.edu/projects/glove/

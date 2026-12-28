@@ -84,7 +84,7 @@ No Wi-Fi or Bluetooth code runs on the board, so nothing you say is sent anywher
 ## What it cannot do
 
 - It understands English only.
-- It is built for clear, time-related requests. In our own test of 240 freely worded sentences (typed, never used for training), it got 208 right, failed to understand 13 and got 19 wrong after a press of BOOT. When it listens all the time it is more careful but also weaker: 183 right, 26 not understood and 31 wrong, about half of those because it asked first instead of acting. Short, direct phrasing works best.
+- It is built for clear, time-related requests. In our own last two tests of 636 freely worded sentences (typed, written by an AI, never seen before the test), it got 623 right, failed to understand 6 and got 7 wrong after a press of BOOT. When it listens all the time it is more careful: 597 right, 21 not understood and 18 wrong, 12 of those because it asked first instead of acting. If you press BOOT and then talk to somebody else, it may take that for a command. Short, direct phrasing works best.
 - In a room with a lot of talk it can sometimes act by mistake. On tap helps.
 - One alarm and up to four timers. Timers and the alarm survive a restart, a running stopwatch or pomodoro does not.
 
