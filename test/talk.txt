@@ -317,3 +317,61 @@ pasta|hey mom the train leaves at four thirty so don't forget your ticket|none
 alarm|did you hear me say i bought twelve apples for six dollars|none
 idle|hold on i have to take my medicine at nine every night wait did i take it|none
 pasta|just leave the keys on the counter near the microwave|none
+idle|set an alarm for six fifteen in the morning every day|alarm 06:15 everyday
+idle|set an alarm for six fifteen a m every day|alarm 06:15 everyday
+idle|set an alarm every day for six fifteen a m|alarm 06:15 everyday
+idle|set an alarm for six thirty in the evening every day|alarm 18:30 everyday
+idle|set an alarm for seven in the morning every day|alarm 07:00 everyday
+idle|set an alarm for six in the morning every day|alarm 06:00 everyday
+idle|wake me every day at six fifteen|alarm 06:15 everyday
+idle|wake me at six fifteen every morning|alarm 06:15 everyday
+idle|set an alarm for eight o'clock in the evening every day|alarm 20:00 everyday
+idle|set an alarm for eight in the evening every day|alarm 20:00 everyday
+idle|can i get an alarm for eight in the evening every day|alarm 20:00 everyday
+idle|set an alarm for eight p m every day|alarm 20:00 everyday
+idle|start a ten second countdown|timer 10
+idle|start a ten second timer|timer 10
+idle|start a countdown for ten seconds|timer 10
+idle|set a thirty second countdown please|timer 30
+idle|set an alarm for quarter past six this evening|alarm 18:15
+idle|wake me at ten to seven tomorrow morning|alarm 06:50
+idle|i need an alarm for half six in the morning|alarm 06:30
+idle|set an alarm for midnight|alarm 00:00
+idle|alarm at noon please|alarm 12:00
+idle|set an alarm for twenty minutes to nine in the morning|alarm 08:40
+idle|wake me up at five to eight in the morning on weekdays|alarm 07:55 weekdays
+idle|set an alarm for six fifteen every morning|alarm 06:15 everyday
+idle|set a timer for an hour and a quarter|timer 4500
+idle|set a timer for two and a quarter hours|timer 8100
+idle|i want a timer for one and three quarter hours|timer 6300
+idle|a minute thirty for the eggs please|timer 90 eggs
+idle|set a timer for a couple of minutes|timer 120
+idle|give me ninety minutes for the roast|timer 5400 roast
+idle|timer for the length of half an hour|timer 1800
+timer|double the timer|left 1080
+timer|add half a minute|left 570
+timer|shave thirty seconds off|left 510
+timer|give it another quarter of an hour|left 1440
+timer|set it back to ten minutes|left 600
+timer|make that seven minutes instead|left 420
+timer|when does it finish|tell end
+timer|at what time will this be over|tell end
+timer|run it again from ten minutes|restart
+timer|what's left on the clock|tell left
+timer|how are we doing for time|tell left
+timer|okay you can stop counting now|cancel timer
+timer|scrap the timer|cancel timer
+timer|bin that timer|cancel timer
+timer|freeze the timer|pause
+pasta|how's the pasta doing|tell left
+pasta|is the pasta done|tell left
+pasta|throw another two minutes on the pasta|left 660
+alarm|when am i getting up|tell alarm
+alarm|what have you got the alarm set to|tell alarm
+alarm|bin the alarm|cancel alarm
+alarm|i'll wake up on my own tomorrow|cancel alarm
+alarm|let me sleep in tomorrow|cancel alarm
+idle|got the time|tell time
+idle|what time have you got|tell time
+idle|start timing me|stopwatch start
+idle|time how long this takes|stopwatch start
