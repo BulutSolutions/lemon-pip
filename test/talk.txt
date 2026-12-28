@@ -561,3 +561,9 @@ timer|back to ten minutes and go|restart
 pasta|start the pasta over|restart
 pasta|rerun the pasta timer|restart
 pasta|restart the pasta|restart
+timer|halt that and put the volume down a notch|pause + volume down
+pasta|hold the pasta for a second and turn yourself down a notch|pause + volume down
+idle|pop on a thirty minute nap timer and turn the volume down|timer 1800 nap + volume down
+alarm|check when the alarm goes off and make it a bit louder|tell alarm + volume up
+idle|set a timer for ten minutes and turn the volume up|timer 600 + volume up
+idle|turn the volume down|volume down

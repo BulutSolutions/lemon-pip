@@ -106,9 +106,12 @@ static bool wakes(const char *t, pip_result_t *r) {  // after the talk key, no a
     char first[24]; snprintf(first, sizeof first, "%.*s", (int)strcspn(t, " "), t); if (!holds(t, UP) || holds(t, NO) || same(first, ASK)) return false;
     if (strstr(t, "don't ") && !strstr(t, " till ") && !strstr(t, " until ") && !strstr(t, " past ") && !strstr(t, "don't forget") && !strstr(t, "don't let me")) return false; static pip_result_t p; if (!pip_text_second_time(t, &p)) return false; *r = p; return true;
 }
+#ifndef CHAT
+#define CHAT .1f
+#endif
 static bool chat(const char *t, bool meant) {  // "bake the potatoes for forty five minutes": no word of an order, and the second model is sure that it is talk
     static const char *const OWN[] = {"timer", "alarm", "stopwatch", "countdown", "pomodoro", "remind", "wake me", "set ", "start ", "count ", "how long", "how much", "what time", 0};
-    if (holds(t, OWN)) return false; static pip_result_t p; pip_text_second(t, &p); return pip_text_second_order() < (meant ? .05f : .15f);
+    if (holds(t, OWN)) return false; static pip_result_t p; pip_text_second(t, &p); return pip_text_second_order() < (meant ? CHAT : .15f);
 }
 #ifndef CERTAIN
 #define CERTAIN .98f
@@ -177,7 +180,7 @@ static bool plainer(const pip_clock_t *c, char *t, int cap) {
     if (c->alarm.on && strstr(t, "don't wake me") && !strstr(t, " at ") && !strstr(t, " till ") && !strstr(t, " until ") && !strstr(t, " before ") && !strstr(t, " in ")) snprintf(t, cap, "cancel the alarm");
     if (c->alarm.on && !strstr(t, "set ") && (strstr(t, "minute on my alarm") || strstr(t, "time on my alarm") || strstr(t, "time are you getting me up") || strstr(t, "time will you get me up") || strstr(t, "time do you get me up"))) snprintf(t, cap, "what time is my alarm");
     { static const char *const GO[] = {"go on then ", "right then ", "okay then ", "go on ", 0}; for (const char *const *l = GO; *l; l++) if (!strncmp(t, *l, strlen(*l))) { memmove(t, t + strlen(*l), strlen(t) - strlen(*l) + 1); break; } }
-    { static const char *const PUT[] = {" put on a ", " set a ", " start a ", " put a ", 0}; for (const char *const *l = PUT; *l; l++) { char *p = strstr(t, *l); if (p && strstr(p, " timer for ") && amount(p) && !strstr(t, "don't ") && !strstr(t, " not ") && !strstr(t, "alarm")) { memmove(t, p + 1, strlen(p)); break; } } }
+    { static const char *const PUT[] = {" put on a ", " set a ", " start a ", " put a ", 0}; for (const char *const *l = PUT; *l; l++) { char *p = strstr(t, *l); if (p && strstr(p, " timer for ") && amount(p) && !strstr(t, "don't ") && !strstr(t, " not ") && !strstr(t, "alarm") && !strstr(t, "said") && !strstr(t, "told") && !strstr(t, "asked") && !strstr(t, "says")) { memmove(t, p + 1, strlen(p)); break; } } }
     if (c->alarm.on && (strstr(t, "don't need waking") || strstr(t, "don't need to be woken") || strstr(t, "don't need to get up"))) snprintf(t, cap, "cancel the alarm");
     if (timers) {
         static const char *const ABOUT[] = {"add ", "take ", "restart", "remaining", " left", "finish", "pause", "clear", "knock", "back to", "hold ", "cancel", "stop", "resume", "unpause", "long to go", "back on", "down to", "how long", "another", 0};
@@ -229,6 +232,9 @@ static bool half_or_double(const pip_clock_t *c, const char *t, int *seconds) { 
 #ifndef SURELY
 #define SURELY .6f
 #endif
+#ifndef ASKED
+#define ASKED .6f
+#endif
 #ifndef ROOM
 #define ROOM .95f
 #endif
@@ -243,6 +249,11 @@ static uint32_t senseless(const pip_clock_t *c, const char *t) {  // orders for 
 }
 static const char *hear3(pip_clock_t *c, const char *heard, bool meant, void (*take)(bool), pip_result_t *r, char *text, int cap) {  // as said, then tidied up, then from where the order begins
     static char easy[420]; clean(heard, easy, sizeof easy); if (take) take(true); static pip_clock_t now; now = *c; if (take) take(false); if (plainer(&now, easy, sizeof easy)) heard = easy;
+    if (meant && !now.ring) {  // "pause that and turn the volume down a notch": the volume after the rest
+        char *p = 0; for (char *q = easy; (q = strstr(q, " and ")); q++) p = q; static const char *const QUIET[] = {"turn yourself down", "turn yourself down a notch", "turn yourself down a bit", "put the volume down a notch", "make it a bit quieter", 0}, *const LOUD[] = {"turn yourself up", "turn yourself up a notch", "turn yourself up a bit", "bring the volume up", "make it a bit louder", 0};
+        int v = p ? loudness(p + 5, true) : 0; if (p && !v) v = same(p + 5, QUIET) ? -1 : same(p + 5, LOUD) ? 1 : 0;
+        if (v && p - easy > 5) { static char head[420]; snprintf(head, sizeof head, "%.*s", (int)(p - easy), easy); const char *h = hear3(c, head, meant, take, r, text, cap); if (!missed(h) && strcmp(h, "volume")) { if (take) take(true); c->volume = v; if (take) take(false); return h; } }
+    }
     int half; if (!now.ring && half_or_double(&now, easy, &half)) { memset(r, 0, sizeof *r); r->outcome = PIP_COMMAND; r->count = 1; for (int i = 0; i < 32; i++) if (!strcmp(pip_intent_name(i), "timer.set")) r->commands[0].intent = i; r->commands[0].duration_s = half; r->commands[0].hour = r->commands[0].minute = -1; if (take) take(true); pip_words_act(c, easy, r); if (take) take(false); snprintf(text, cap, "%s", easy); return "plain"; }
     const char *how = hear(c, heard, meant, take, r, text, cap); if (!missed(how)) return how; const char *first = how; static pip_result_t r2; char b[420], t[420], o[420], x[420]; const pip_result_t r1 = *r; clean(heard, b, sizeof b); static const char *const NOT[] = {"not", "don't", "never", "didn't", "doesn't", "wouldn't", "shouldn't", "without", "can't", "won't", 0}; { char q[420]; snprintf(q, sizeof q, "%s", b); char *save; bool no = false; int at = 0; bool after = false, who = false; const char *was = ""; static const char *const WHO[] = {"i", "we", "they", "it", 0}, *const DO[] = {"set", "start", "pause", "stop", "cancel", "add", "resume", "put", "make", "turn", "delete", "use", "run", "need", "want", "touch", "change", "restart", "begin", "ring", "remind", 0};
         for (char *w = strtok_r(q, " ", &save); w && at < 5; w = strtok_r(NULL, " ", &save), at++) { if (!meant) no |= at < 4 && same(w, NOT); else no |= after && same(w, DO) && !((!strcmp(w, "need") || !strcmp(w, "want")) && strstr(b, "alarm")) && !(who && strstr(b, " so ")); if ((after = same(w, NOT))) who = same(was, WHO); was = w; }  /* "i don't want it burnt so ..." goes on with an order */ if (no) return first; }  /* "do not set a timer": no second guess */
@@ -253,6 +264,7 @@ static const char *hear3(pip_clock_t *c, const char *heard, bool meant, void (*t
     if (strcmp(first, "one word")) {  // no order found: the second model has the last word. In the room, without a word that belongs to an order, it must be almost certain
         static pip_result_t p; pip_words_fix(heard, x, sizeof x); if (meant) { pip_text_second_limits(.4f, .3f, .4f); pip_text_second_lean(1.f); take(true); pip_text_second_never(senseless(c, x)); take(false); } else if (whole(b)) pip_text_second_limits(.8f, .8f, .9f); else pip_text_second_limits(.8f, .6f, ROOM);  /* after the talk key a sentence is an order, in the room it must be surer */
         pip_text_second(x, &p); if (meant && order(&p) && pip_text_second_order() < SURELY) { static const char *const HARM[] = {"timer.stop", "timer.pause", "timer.reset", "timer.restart", "alarm.cancel", "pomodoro.start", 0}; if (same(pip_intent_name(p.commands[0].intent), HARM)) p.outcome = PIP_REJECT; }  /* what ends something needs more certainty */
+        if (meant && order(&p) && pip_text_second_order() < ASKED && strstr(pip_intent_name(p.commands[0].intent), "query")) p.outcome = PIP_REJECT;
         pip_text_second_lean(0.f); pip_text_second_never(0); static const char *const UNIT[] = {"minute", "hour", "second", "timer", "countdown", 0}; bool unit = false; for (const char *const *u = UNIT; *u; u++) unit |= strstr(x, *u) != 0;
         take(true); const bool on = c->alarm.on; take(false); if (meant && !on && (!order(&p) || is(&p, "alarm.query") || is(&p, "alarm.cancel") || (is(&p, "alarm.set") && !p.commands[0].meridiem))) wakes(x, &p);
         if (!meant && !whole(b) && order(&p)) { take(true); if (!there(c, pip_intent_name(p.commands[0].intent))) p.outcome = PIP_REJECT; take(false); }
