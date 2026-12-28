@@ -469,6 +469,9 @@ static Prediction predict(Word *w, int n, bool shorter) {
             logits[j]=heads_bias[r]+heads_weight_scale[r]*dot(heads_weight+r*4*H,net.pooled,4*H);
         }
         if (!a) logits[0]+=LEAN;
+#ifdef PIP_TEXT_SECOND
+        if (a==2) for (int j=0;j<k;j++) if (never>>j&1) logits[j]-=50.f;
+#endif
         int win=maximum(logits,k);
         float lp=log_prob(logits,k,win);
         *heads[a]=win;
@@ -593,6 +596,40 @@ static pip_result_t decode(Word *w, int n, const Prediction *p) {
     if (missing && p->count==2) return clarify(PIP_NO_INTENT,PIP_SPLIT);
     return missing?(pip_result_t){0}:r;
 }
+
+#ifdef PIP_TEXT_SECOND
+// The order is clear but a word around it is marked in a way that does not fit:
+// keep what can be read, as long as nothing the order needs is missing or said twice.
+static pip_result_t loose(Word *w, int n, const Prediction *p) {
+    if (p->count!=1) return (pip_result_t){0};
+    int intent=p->intent[0], need=required(intent), found=0;
+    pip_result_t r={.outcome=PIP_COMMAND,.count=1,.intent=PIP_NO_INTENT};
+    r.commands[0]=command(intent);
+    for (int i=0;i<n;) {
+        int t=p->tags[i++];
+        if (!t || !(t&1) || (t-1)/(2*SLOTS)) continue;
+        int start=i-1, kind=((t-1)/2)%SLOTS, field=kind==NUM?DUR:kind;
+        while (i<n && p->tags[i]==t+1) i++;
+        int end=i;
+        if (kind==NAME && intent!=PIP_TIMER_START) continue;
+        if (!(fields(intent)&(1u<<field))) continue;
+        if (kind==TIME) {
+            if (end<n && EQ(w[end],"tonight")) end++;
+            else if (end+1<n && IN(w[end],"a","p") && EQ(w[end+1],"m")) end+=2;
+            else if (end+2<n && EQ(w[end],"in") && EQ(w[end+1],"the") &&
+                     IN(w[end+2],"morning","afternoon","evening")) end+=3;
+        }
+        pip_command_t kept=r.commands[0];
+        if (!slot(&r.commands[0],kind,w+start,end-start)) { r.commands[0]=kept; continue; }
+        if (field==need) found++;
+    }
+    if (need==TIME && !found) for (int e=n;e>2 && !found;e--)
+        if (EQ(w[e-1],"m") && IN(w[e-2],"a","p"))
+            for (int len=6;len>2 && !found;len--)
+                if (e>=len && clock_time(&r.commands[0],w+e-len,len)) found=1;
+    return need>=0 && found!=1?(pip_result_t){0}:r;
+}
+#endif
 
 // The exporter expands the catalog's literal choices. Only captured
 // phrases need backtracking, with at most three captures per rule.
@@ -878,6 +915,9 @@ void pip_text_understand(const char *fixed, pip_result_t *out) {
     Prediction p=predict(w,n,shorter);
     pip_result_t r={0};
     if (!p.outcome) r=decode(w,n,&p);
+#ifdef PIP_TEXT_SECOND
+    if (!p.outcome && !r.outcome && lean>0) r=loose(w,n,&p);
+#endif
     if (shorter && other(r)) r=(pip_result_t){0};
 
     // Agreement override can commit a confident command without the grammar.

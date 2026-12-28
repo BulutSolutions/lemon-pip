@@ -1,6 +1,7 @@
 #ifndef PIP_TEXT_H
 #define PIP_TEXT_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -56,6 +57,8 @@ int pip_text_repair(const char *heard, char *out, int cap);
 void pip_text_understand(const char *fixed, pip_result_t *out);
 void pip_text_second(const char *fixed, pip_result_t *out);  // the model that learned everyday sentences: asked only when the first one finds no order
 void pip_text_second_lean(float more);
+bool pip_text_second_time(const char *fixed, pip_result_t *out);  // an alarm at the only time of day in the sentence
+void pip_text_second_never(uint32_t orders);  // bit = intent
 void pip_text_second_limits(float order, float word, float whole);  // how sure it must be before it acts
 int pip_text_json(const pip_result_t *r, char *out, int cap);
 
