@@ -107,7 +107,7 @@ static const char *hear3(pip_clock_t *c, const char *heard, bool meant, void (*t
     if (strcmp(first, "one word") && (meant || whole(b))) {  // no order found: the second model has the last word, for talk in the room only with a word that belongs to an order
         static pip_result_t p; pip_words_fix(heard, x, sizeof x); if (meant) pip_text_second_limits(.6f, .5f, .7f); else pip_text_second_limits(.8f, .8f, .9f);  /* after the talk key a sentence is an order, in the room it must be surer */
         pip_text_second(x, &p); static const char *const UNIT[] = {"minute", "hour", "second", "timer", "countdown", 0}; bool unit = false; for (const char *const *u = UNIT; *u; u++) unit |= strstr(x, *u) != 0;
-        if (order(&p) && !lone(x) && (unit || strcmp(pip_intent_name(p.commands[0].intent), "timer.start"))) { take(true); pip_words_act(c, x, &p); take(false); *r = p; snprintf(text, cap, "%s", x); return "second"; }
+        if (order(&p) && !lone(x) && !(strstr(x, "alarm") && strstr(x, "timer")) /* two orders: never do only one of them */ && (unit || strcmp(pip_intent_name(p.commands[0].intent), "timer.start"))) { take(true); pip_words_act(c, x, &p); take(false); *r = p; snprintf(text, cap, "%s", x); return "second"; }
     }
     *r = r1; return first;
 }
