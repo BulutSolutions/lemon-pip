@@ -8,11 +8,14 @@
 #define SURE .9f
 #define SURE_WORD .97f
 #define SURE_ORDER .9f
+#define LEAN 0.f
 #endif
 
 #define LEN(x) ((int)(sizeof(x) / sizeof((x)[0])))
 #define N 48
+#ifndef H
 #define H 128
+#endif
 #define TAGS 67
 #define EQ(a,b) (!strcmp((a),(b)))
 #define IN(a,...) among(a, (const char *[]){__VA_ARGS__,NULL})
@@ -36,7 +39,7 @@ static struct {
 } scratch;
 
 #define net scratch.net
-_Static_assert(sizeof scratch <= 40000, "scratch budget");
+_Static_assert(sizeof scratch <= 49000, "scratch budget");
 _Static_assert(LEN(intents)==PIP_INTENTS, "intent catalog");
 _Static_assert(LEN(bio_bias)==TAGS, "BIO catalog");
 
@@ -465,6 +468,7 @@ static Prediction predict(Word *w, int n, bool shorter) {
             int r=offset+j;
             logits[j]=heads_bias[r]+heads_weight_scale[r]*dot(heads_weight+r*4*H,net.pooled,4*H);
         }
+        if (!a) logits[0]+=LEAN;
         int win=maximum(logits,k);
         float lp=log_prob(logits,k,win);
         *heads[a]=win;

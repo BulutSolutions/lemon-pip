@@ -83,6 +83,16 @@ static bool other(const char *text, pip_result_t *r) {  // the second model is s
     if (!order(&p) || lone(text) || p.commands[0].intent == r->commands[0].intent || (r->commands[0].duration_s > 0 && !strncmp(pip_intent_name(p.commands[0].intent), "countup", 7))) return false;  /* counting up takes no length */
     *r = p; return true;
 }
+static bool holds(const char *t, const char *const *w) { for (; *w; w++) if (strstr(t, *w)) return true; return false; }
+static bool asks(const char *t, bool runs, bool alarm_on, pip_result_t *r) {  // after the talk key: a question about what is running never starts something new
+    static const char *const LEFT[] = {"how long", "how much longer", "how much time", "how much more", "how much of", "how much rest", "how many minutes", "how many seconds", "how many more", "how close", "how far", "how deep", "how near", "how soon", "much longer", "are we nearly", "are we almost", "are we close", "are we there", "are we down to", "is it nearly", "is it almost", "nearly done", "almost done", "still a few minutes", "out of time", 0},
+        *const WAS[] = {"did i ", "did we ", "did you ", "did anyone", "did anybody", "did someone", "did mom", "did dad", "do i have", "do we have", "do you have", "is my ", "is the ", "is an ", "is there", "are there", "are any", "was the ", "was an ", "was my ", "has anyone", "has anybody", "have i ", "have we ", "what time is", "what time will", "what time does", "what time are you", "when is", "when's", "when will", "when does", "when are you", "when you're", "is it on", "still on", "still set", "shouldn't there", "will it ring", 0},
+        *const NOT[] = {"set a ", "set the ", "start ", "stopwatch", "what time is it", "ends at", "finish at", 0}, *const START[] = {"timer.start", "timer.add", "timer.set", "timer.subtract", 0};
+    const char *was = order(r) ? pip_intent_name(r->commands[0].intent) : "", *now = 0; const bool alarm = strstr(t, "alarm") || strstr(t, "wak");
+    if (alarm && alarm_on && (!*was || !strcmp(was, "alarm.set")) && holds(t, WAS)) now = "alarm.query";
+    if (!alarm && runs && (!*was || holds(was, START)) && holds(t, LEFT) && !holds(t, NOT)) now = "timer.query_remaining";
+    if (!now) return false; for (int i = 0; i < 32; i++) if (!strcmp(pip_intent_name(i), now)) { memset(r, 0, sizeof *r); r->outcome = PIP_COMMAND; r->count = 1; r->commands[0].intent = i; return true; } return false;
+}
 static const char *hear(pip_clock_t *c, const char *heard, bool meant, void (*take)(bool), pip_result_t *r, char *text, int cap) {
     if (!take) take = none; memset(r, 0, sizeof *r); r->outcome = PIP_REJECT; pip_words_fix(heard, text, cap); if (!text[0]) return "nothing";
     { const int v = c->ring ? 0 : loudness2(heard, meant); if (v) { take(true); c->volume = v; c->did[0] = 0; take(false); clean(heard, text, cap); return "volume"; } take(true); c->volume = 0; take(false); }
@@ -94,19 +104,21 @@ static const char *hear(pip_clock_t *c, const char *heard, bool meant, void (*ta
     }
     if (how && order(r) && !r->commands[0].name[0] && !strcmp(pip_intent_name(r->commands[0].intent), "timer.start")) snprintf(r->commands[0].name, sizeof r->commands[0].name, "%s", name);
     if (order(r) && other(text, r)) how = 0;
+    if (meant && !c->ring) { take(true); const bool on = c->alarm.on; take(false); if (asks(text, runs, on, r)) how = 0; }
     take(true); if (how == 2 && !meant && order(r)) { pip_do_t d = PIP_DO(pip_intent_name(r->commands[0].intent)); d.seconds = r->commands[0].duration_s; d.hour = r->commands[0].hour; d.minute = r->commands[0].minute; d.half = r->commands[0].meridiem; d.day = PIP_COMMAND_DAY(r->commands[0]); snprintf(d.name, sizeof d.name, "%s", r->commands[0].name); if (pip_clock_runs(c)) { take(false); return "talk"; } pip_clock_ask(c, &d); take(false); return "asked"; }
     pip_words_act(c, text, r); take(false); return how ? "natural" : order(r) ? "plain" : r->outcome == PIP_CLARIFY ? "unclear" : "no";
 }
 static bool missed(const char *how), whole(const char *t);
 static const char *hear3(pip_clock_t *c, const char *heard, bool meant, void (*take)(bool), pip_result_t *r, char *text, int cap) {  // as said, then tidied up, then from where the order begins
-    const char *how = hear(c, heard, meant, take, r, text, cap); if (!missed(how)) return how; const char *first = how; static pip_result_t r2; char b[420], t[420], o[420], x[420]; const pip_result_t r1 = *r; clean(heard, b, sizeof b); static const char *const NOT[] = {"not", "don't", "never", "didn't", "doesn't", "wouldn't", "shouldn't", "without", "can't", "won't", 0}; { char q[420]; snprintf(q, sizeof q, "%s", b); char *save; bool no = false; int at = 0; for (char *w = strtok_r(q, " ", &save); w && at < 4; w = strtok_r(NULL, " ", &save), at++) no |= same(w, NOT); if (no) return first; }  /* "do not set a timer": no second guess */
+    const char *how = hear(c, heard, meant, take, r, text, cap); if (!missed(how)) return how; const char *first = how; static pip_result_t r2; char b[420], t[420], o[420], x[420]; const pip_result_t r1 = *r; clean(heard, b, sizeof b); static const char *const NOT[] = {"not", "don't", "never", "didn't", "doesn't", "wouldn't", "shouldn't", "without", "can't", "won't", 0}; { char q[420]; snprintf(q, sizeof q, "%s", b); char *save; bool no = false; int at = 0; bool after = false; static const char *const DO[] = {"set", "start", "pause", "stop", "cancel", "add", "resume", "put", "make", "turn", "delete", "use", "run", "need", "want", "touch", "change", "restart", "begin", "ring", "remind", 0};
+        for (char *w = strtok_r(q, " ", &save); w && at < 5; w = strtok_r(NULL, " ", &save), at++) { if (!meant) no |= at < 4 && same(w, NOT); else no |= after && same(w, DO) && !((!strcmp(w, "need") || !strcmp(w, "want")) && strstr(b, "alarm")); after = same(w, NOT); } if (no) return first; }  /* "do not set a timer": no second guess */
     bool tidy = pip_tidy(b, t, sizeof t); if (!meant && tidy && (!whole(t) || lone(t))) tidy = false;  /* in the room only a clear order */
     if (tidy) { how = hear(c, t, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
     if (pip_from_order(tidy ? t : b, meant, o, sizeof o)) { how = hear(c, o, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
     if (meant && pip_cut_tail(tidy ? t : b, o, sizeof o)) { how = hear(c, o, meant, take, &r2, x, sizeof x); if (!missed(how) && strcmp(how, "nothing")) { *r = r2; snprintf(text, cap, "%s", x); return how; } }
     if (strcmp(first, "one word") && (meant || whole(b))) {  // no order found: the second model has the last word, for talk in the room only with a word that belongs to an order
-        static pip_result_t p; pip_words_fix(heard, x, sizeof x); if (meant) pip_text_second_limits(.6f, .5f, .7f); else pip_text_second_limits(.8f, .8f, .9f);  /* after the talk key a sentence is an order, in the room it must be surer */
-        pip_text_second(x, &p); static const char *const UNIT[] = {"minute", "hour", "second", "timer", "countdown", 0}; bool unit = false; for (const char *const *u = UNIT; *u; u++) unit |= strstr(x, *u) != 0;
+        static pip_result_t p; pip_words_fix(heard, x, sizeof x); if (meant) { pip_text_second_limits(.4f, .3f, .4f); pip_text_second_lean(1.f); } else pip_text_second_limits(.8f, .8f, .9f);  /* after the talk key a sentence is an order, in the room it must be surer */
+        pip_text_second(x, &p); pip_text_second_lean(0.f); static const char *const UNIT[] = {"minute", "hour", "second", "timer", "countdown", 0}; bool unit = false; for (const char *const *u = UNIT; *u; u++) unit |= strstr(x, *u) != 0;
         if (order(&p) && !lone(x) && !(strstr(x, "alarm") && strstr(x, "timer")) /* two orders: never do only one of them */ && (unit || strcmp(pip_intent_name(p.commands[0].intent), "timer.start"))) { take(true); pip_words_act(c, x, &p); take(false); *r = p; snprintf(text, cap, "%s", x); return "second"; }
     }
     *r = r1; return first;
