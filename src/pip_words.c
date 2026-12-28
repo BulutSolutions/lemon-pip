@@ -142,6 +142,7 @@ static bool swap(char *t, int cap, const char *from, const char *to) {  // whole
 }
 static const char *const DIGIT[] = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", 0};
 static bool amount(const char *t) { static const char *const U[] = {" minute", " second", " hour", 0}; return holds(t, U); }
+static bool more_minutes(char *t, int cap);
 static bool plainer(const pip_clock_t *c, char *t, int cap) {
     char was[420], a[64], b[64]; snprintf(was, sizeof was, "%s", t); int timers = 0, one = 0; for (int i = 0; i < PIP_TIMERS; i++) if (c->timer[i].on) { timers++; one = i; }
     static const char *const WAKE[] = {"alarm", "wake", "get me up", "out of bed", "waking me", 0}, *const PARTS[][2] = {{"this morning", "in the morning"}, {"this afternoon", "in the afternoon"}, {"this evening", "in the evening"}, {"monday through friday", "on weekdays"}, {"monday to friday", "on weekdays"}, {"minutes past", "past"}};
@@ -157,6 +158,7 @@ static bool plainer(const pip_clock_t *c, char *t, int cap) {
     if (strstr(t, "what time") && (strstr(t, "asked you to wake") || strstr(t, "told you to wake") || strstr(t, "you wake me") || strstr(t, "you waking me") || strstr(t, "you'll wake me"))) snprintf(t, cap, "what time is my alarm");
     if (!strncmp(t, "set", 3) || !strncmp(t, "start", 5) || strstr(t, "timer")) { static const char *const CALL[] = {" and name it ", " and call it ", " and label it ", " name it ", " call it ", " called ", " named ", 0}; for (const char *const *l = CALL; *l; l++) if (strstr(t, *l) && amount(t)) { char x[32]; snprintf(x, sizeof x, "%.*s", (int)strlen(*l) - 2, *l + 1); swap(t, cap, x, "for"); break; } }
     static const char *const ME[] = {" nudge me in ", " ping me in ", " remind me in ", " give me a nudge in ", 0}; for (const char *const *l = ME; *l; l++) { char *p = strstr(t, *l); if (p && !strstr(t, "can you") && !strstr(t, "could you") && !strstr(t, "please") && !strstr(t, "will you")) { memmove(t, p + 1, strlen(p)); break; } }
+    if (c->alarm.on && (strstr(t, "don't need waking") || strstr(t, "don't need to be woken") || strstr(t, "don't need to get up"))) snprintf(t, cap, "cancel the alarm");
     if (timers) {
         static const char *const ABOUT[] = {"add ", "take ", "restart", "remaining", " left", "finish", "pause", "clear", "knock", "back to", "hold ", "cancel", "stop", "resume", "unpause", "long to go", "how long", "another", 0};
         const char *n = c->timer[one].name; if (timers == 1 && n[0] && holds(t, ABOUT)) { static const char *const THE[] = {"the ", "that ", "my ", "this ", ""}; for (int i = 0; i < 5; i++) { snprintf(a, sizeof a, "%s%.24s timer", THE[i], n); swap(t, cap, a, "the timer"); } for (int i = 0; i < 5; i++) { static const char *const TO[] = {"to ", "on ", "off ", "for ", "restart "}; for (int k = 0; k < 5; k++) { snprintf(a, sizeof a, "%s%s%.24s", TO[k], THE[i], n); snprintf(b, sizeof b, "%sthe timer", TO[k]); swap(t, cap, a, b); } } }
@@ -164,10 +166,25 @@ static bool plainer(const pip_clock_t *c, char *t, int cap) {
         static const char *const END[] = {"finish time", "finishing time", "end time", "what time of day", 0}; if (holds(t, END) && !strstr(t, "alarm")) snprintf(t, cap, "what time will the timer be done");
         static const char *const READ[] = {"time remaining", "remaining time", "timer reading", "countdown showing", "timer showing", "timer say", "countdown say", 0}; if (holds(t, READ) && !amount(t) && !strstr(t, "half") && !strstr(t, "double")) snprintf(t, cap, "how much time is left");
         static const char *const REST[] = {"time left to ", "what's left to ", "time remaining to ", "remaining time to ", "time that's left to ", 0}; for (const char *const *l = REST; *l; l++) { char *p = strstr(t, *l); if (p && amount(p)) { char x[200]; p += strlen(*l); if (!strncmp(p, "an even ", 8)) p += 8; if (!strncmp(p, "exactly ", 8)) p += 8; snprintf(x, sizeof x, "change the timer to %s", p); snprintf(t, cap, "%s", x); break; } }
+        if (!strstr(t, "how ") && !strstr(t, "stopwatch")) more_minutes(t, cap);
+        static const char *const UP[] = {"go up by ", "up by ", "little longer say ", "bit longer say ", "bit more say ", "little more say ", 0}; for (const char *const *l = UP; *l; l++) { char *p = strstr(t, *l); if (p && amount(p) && !strstr(t, "alarm")) { char x[200]; snprintf(x, sizeof x, "add %s", p + strlen(*l)); snprintf(t, cap, "%s", x); break; } }
+        if ((!strncmp(t, "i want only ", 12) || !strncmp(t, "i only want ", 12)) && strstr(t, " left") && amount(t)) { char x[200]; snprintf(x, sizeof x, "change the timer to %.*s", (int)(strstr(t, " left") - t - 12), t + 12); snprintf(t, cap, "%s", x); }
+        if (!strcmp(t, "begin again") || !strcmp(t, "begin again please") || !strcmp(t, "start again") || !strcmp(t, "start again please")) snprintf(t, cap, "restart the timer");
+        static const char *const LAST[] = {" stop the timer", " cancel the timer", " pause the timer", " restart the timer", 0}, *const BEFORE[] = {"to", "not", "don't", "can't", "didn't", "i", "you", "we", "he", "she", "they", "and", "or", "will", "would", "could", "can", "did", "never", "without", "please", 0};
+        for (const char *const *l = LAST; *l; l++) { const int n = strlen(t), m = strlen(*l); if (n > m && !strcmp(t + n - m, *l)) { char x[24]; int e = n - m, k = e; while (k > 0 && t[k - 1] != ' ') k--; snprintf(x, sizeof x, "%.*s", e - k, t + k); if (!same(x, BEFORE)) memmove(t, t + e + 1, m); } }
         if (strstr(t, "stop counting")) snprintf(t, cap, "cancel the timer");
         { char *p = strstr(t, " add "); if (p && amount(p) && !strstr(t, "timer for") && !strstr(p, "stopwatch")) memmove(t, p + 1, strlen(p)); }
     }
     return strcmp(was, t) != 0;
+}
+static bool more_minutes(char *t, int cap) {  // "put five more minutes on", "i need five minutes more", "two extra minutes": in words that every reader knows
+    static const char *const HEAD[] = {"put ", "give me ", "give it ", "give us ", "i need ", "i want ", "i'll need ", "we need ", "let me have ", "let's have ", "throw ", "stick ", "can i have ", "can i get ", "could i have ", "can we have ", "can you give ", "could you give ", "i'd like ", "chuck ", "make it ", "please ", "just ", 0},
+        *const N[] = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "fifteen", "twenty", "thirty", "forty", "fifty", "ninety", "sixty", 0}, *const U[] = {"minute", "minutes", "second", "seconds", "hour", "hours", 0};
+    bool head = false; for (const char *const *h = HEAD; *h; h++) head |= !strncmp(t, *h, strlen(*h)); char b[420], *w[40], *save; snprintf(b, sizeof b, "%s", t); int n = 0; for (char *q = strtok_r(b, " ", &save); q && n < 40; q = strtok_r(NULL, " ", &save)) w[n++] = q;
+    for (int i = 0; i < n; i++) if (!strcmp(w[i], "more") || !strcmp(w[i], "extra")) {
+        int from, unit; if (i > 0 && i + 1 < n && same(w[i - 1], N) && same(w[i + 1], U)) { from = i - 1; unit = i + 1; } else if (i > 1 && same(w[i - 1], U) && same(w[i - 2], N)) { from = i - 2; unit = i - 1; } else continue;
+        if (!head && from > 0) return false; char num[40]; snprintf(num, sizeof num, "%s%s%s", from > 0 && same(w[from - 1], N) ? w[from - 1] : "", from > 0 && same(w[from - 1], N) ? " " : "", w[from]); char u[12]; snprintf(u, sizeof u, "%s", w[unit]); snprintf(t, cap, "add %s %s", num, u); return true;
+    } return false;
 }
 static bool half_or_double(const pip_clock_t *c, const char *t, int *seconds) {  // "cut the remaining time in half"
     const pip_count_t *k = &c->timer[c->front]; if (!k->on || (!strstr(t, "time") && !strstr(t, "what's left") && !strstr(t, "countdown"))) return false; const int left = ((k->running ? k->at - c->now : k->left) + 500) / 1000;

@@ -375,3 +375,132 @@ idle|got the time|tell time
 idle|what time have you got|tell time
 idle|start timing me|stopwatch start
 idle|time how long this takes|stopwatch start
+idle|let me know when fifteen minutes have passed|timer 900
+idle|count down from five minutes|timer 300
+idle|five minutes on the clock please|timer 300
+idle|ten minute timer|timer 600
+idle|timer ten minutes|timer 600
+idle|can you put forty five minutes on for the lasagne|timer 2700 lasagne
+idle|the rice needs eighteen minutes|timer 1080 rice
+idle|i'm steeping tea so three minutes please|timer 180 tea
+idle|set a timer for one hour and twenty five minutes|timer 5100
+idle|timer for half an hour no make it forty minutes|timer 2400
+idle|set a laundry timer for fifty five minutes|timer 3300 laundry
+idle|start a workout timer for thirty minutes|timer 1800 workout
+idle|buzz me when the twenty minutes are up|timer 1200
+idle|shout when it's been eight minutes|timer 480
+idle|do me a two minute timer for brushing teeth|timer 120 brushing teeth
+idle|i need to be up by quarter past five in the morning|alarm 05:15
+idle|wake me up at six a m on weekdays|alarm 06:00 weekdays
+idle|get me up at seven tomorrow morning|alarm 07:00
+idle|make sure i'm awake at nine a m|alarm 09:00
+idle|alarm for five forty five a m please|alarm 05:45
+idle|set the alarm for ten thirty tonight|alarm 22:30
+idle|could you wake me from my nap at three p m|alarm 15:00
+idle|set an alarm for twenty five past four in the afternoon|alarm 16:25
+idle|i've a train to catch wake me at four fifty a m|alarm 04:50
+timer|put five more minutes on|left 840
+timer|extend it by ten minutes|left 1140
+timer|give me two extra minutes|left 660
+timer|reduce the timer by three minutes|left 360
+timer|lose a minute off the timer|left 480
+timer|make it twenty minutes instead|left 1200
+timer|i need five minutes more|left 840
+timer|actually make that twelve minutes|left 720
+timer|how long have i got|tell left
+timer|how much longer do i have to wait|tell left
+timer|time check on the timer|tell left
+timer|what's the timer at|tell left
+timer|is it nearly done|tell left
+timer|what time will it go off|tell end
+timer|when will the timer be done|tell end
+timer|hold on a second pause that|pause
+timer|stop the clock for a moment|pause
+timer|reset the timer|restart
+timer|start that again from the top|restart
+timer|turn the timer off|cancel timer
+timer|kill the timer|cancel timer
+timer|never mind the timer|cancel timer
+timer|i don't need the timer anymore|cancel timer
+pasta|how long on the pasta|tell left
+pasta|give the pasta three more minutes|left 720
+pasta|cancel the pasta|cancel timer
+pasta|pause the pasta timer|pause
+pasta|when will the pasta be ready|tell end
+alarm|is the alarm on|tell alarm
+alarm|what time are you waking me up|tell alarm
+alarm|do i have an alarm|tell alarm
+alarm|turn off my alarm for tomorrow|cancel alarm
+alarm|get rid of the alarm|cancel alarm
+alarm|i don't need waking tomorrow|cancel alarm
+alarm|no alarm tomorrow please|cancel alarm
+alarm|scratch the alarm|cancel alarm
+idle|tell me the time|tell time
+idle|what's the time now please|tell time
+idle|how late is it|tell time
+idle|start the stopwatch|stopwatch start
+idle|begin a stopwatch for my run|stopwatch start
+idle|remind me in an hour to call mum|reminder 3600
+idle|remind me to turn off the oven in twenty five minutes|reminder 1500
+idle|in ten minutes remind me to check the bread|reminder 600
+idle|give me a shout in half an hour to take the bins out|reminder 1800
+timer|just five more minutes|left 840
+timer|ten more minutes please|left 1140
+timer|can i have twenty five more minutes|left 2040
+timer|it's not cooked yet so another six minutes|left 900
+timer|a little longer say four minutes|left 780
+timer|trim two minutes|left 420
+timer|go up by five minutes|left 840
+timer|down to five minutes|left 300
+timer|cut it to six minutes|left 360
+timer|i want only three minutes left on that|left 180
+timer|sorry make it eight minutes|left 480
+timer|have i still got time|tell left
+timer|am i nearly there|tell left
+timer|how many minutes to go|tell left
+timer|remaining time please|tell left
+timer|check the timer|tell left
+timer|what's my timer say|tell left
+timer|how's the countdown looking|tell left
+timer|forget the countdown|cancel timer
+timer|we're done here stop the timer|cancel timer
+timer|dinner's ready you can turn that off|cancel timer
+timer|the phone's ringing pause it|pause
+timer|wait a sec hold it there|pause
+timer|begin again please|restart
+pasta|is there much left on the pasta|tell left
+pasta|knock a minute off the pasta|left 480
+pasta|the pasta's too soft take two minutes off|left 420
+pasta|make the pasta twelve minutes|left 720
+pasta|pasta's ready kill it|cancel timer
+alarm|did i remember to set my alarm|tell alarm
+alarm|check my alarm|tell alarm
+alarm|will you wake me tomorrow|tell alarm
+alarm|what time's my alarm|tell alarm
+alarm|which time did i set for the morning|tell alarm
+alarm|the meeting's off so forget the alarm|cancel alarm
+alarm|kill the alarm i'm awake already|cancel alarm
+alarm|it's saturday tomorrow drop the alarm|cancel alarm
+idle|i'm going for a nap wake me in forty minutes|timer 2400
+idle|don't let me sleep more than an hour|timer 3600
+idle|let me sleep until half past two in the afternoon|alarm 14:30
+idle|bus leaves at eight so wake me at quarter to seven in the morning|alarm 06:45
+idle|early start tomorrow alarm at five a m|alarm 05:00
+idle|set it for six forty in the morning|alarm 06:40
+idle|wake me weekdays at seven fifteen in the morning|alarm 07:15 weekdays
+idle|give the dough an hour to rise|timer 3600 dough
+idle|the cake wants thirty five minutes|timer 2100 cake
+idle|plank for sixty seconds go|timer 60 plank
+idle|phone free time for the next two hours|timer 7200
+idle|let's do twenty five minutes of maths|timer 1500 maths
+idle|screen time ends in half an hour|timer 1800 screen time
+idle|please could you possibly time six minutes for me|timer 360
+idle|um set a timer for uh twelve minutes|timer 720
+idle|set a timer for eleven no twelve minutes|timer 720
+idle|i've put the kettle on give me four minutes|timer 240
+idle|right eggs seven minutes|timer 420 eggs
+idle|soft boiled eggs six and a half minutes|timer 390 soft boiled eggs
+idle|give me the time|tell time
+idle|do you know what time it is|tell time
+idle|is it lunchtime yet what time is it|tell time
+idle|see how long it takes me to run a mile|stopwatch start
