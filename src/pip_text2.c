@@ -23,6 +23,7 @@ void pip_text_second_never(uint32_t orders) { never = orders; }
 #endif
 #include "pip_text.c"
 
+bool pip_text_second_knows(const char *word) { return lookup(word)>0 || small(word)>=0; }
 // "sleeping till twelve thirty p m": the only time of day in the sentence, if morning or evening was said with it
 bool pip_text_second_time(const char *fixed, pip_result_t *out) {
     Word *w=scratch.words;

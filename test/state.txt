@@ -1,0 +1,30 @@
+# state|sentence|expected, orders in the middle of something; " / " = the next turn (see test_state.c)
+two|cancel the pasta timer|cancel pasta
+two|how long for the eggs|tell eggs
+two|cancel both timers|cancel all
+two|pause the eggs|pause eggs
+two|add two minutes to the pasta|left pasta 660
+paused|carry on|resume
+ringing|okay okay i heard you|silence
+ringing|give me five more minutes|timer 300
+waking|ten more minutes|snooze 600
+waking|snooze|snooze
+watch|lap|lap
+watch|what's the stopwatch at|tell watch
+watch|put the stopwatch away|close
+pomo|skip to the break|skip
+pomo|how long till my break|tell left
+alarm|move the alarm to half past six|alarm 06:30
+idle|set a timer for fifty minutes / no fifteen|timer 900
+idle|set an alarm / quarter to seven in the morning|alarm 06:45
+idle|set a five minute timer / cancel that|none
+idle|start a ten minute timer / add five more / take two off again|timer 780
+two|get rid of the one called pasta|cancel pasta
+two|leave the pasta but cancel the eggs|cancel eggs
+two|start ten minutes counting down and call that one rice|timer 600 rice
+ringing|same again please|timer 600
+waking|not yet, let me sleep a bit longer|snooze
+idle|set a timer for fifteen seconds / sorry i meant minutes|timer 900
+idle|wake me at seven a m / actually make it half past|alarm 07:30
+idle|set an alarm for six p m / no half past six this evening|alarm 18:30
+two|put five more minutes on the pausta timer|left pasta 840

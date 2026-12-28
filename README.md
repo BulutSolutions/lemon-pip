@@ -86,6 +86,7 @@ No Wi-Fi or Bluetooth code runs on the board, so nothing you say is sent anywher
 - It understands English only.
 - It is built for clear, time-related requests. In our own last two tests of 636 freely worded sentences (typed, written by an AI, never seen before the test), it got 623 right, failed to understand 6 and got 7 wrong after a press of BOOT. When it listens all the time it is more careful: 597 right, 21 not understood and 18 wrong, 12 of those because it asked first instead of acting. If you press BOOT and then talk to somebody else, it may take that for a command. Short, direct phrasing works best.
 - You can give several commands in one sentence ("cancel the timer, start the stopwatch and tell me the time"). In our last test of 132 such new sentences it got every part of 119 right after a press of BOOT, and 113 when it listens all the time.
+- It minds what is going on: with two named timers, while something rings, or right after it set something ("no, fifteen"). In a test of 348 new sentences of that kind it got 313 right. Spoken by computer voices in a simulated room, 222 of 274.
 - After a press of BOOT it says so when you ask for something it cannot do, such as weather, music or calls.
 - In a room with a lot of talk it can sometimes act by mistake. On tap helps.
 - One alarm and up to four timers. Timers and the alarm survive a restart, a running stopwatch or pomodoro does not.

@@ -25,7 +25,7 @@ GCC = {
 }
 # where each file goes on the 16 MB flash; the same numbers are in partitions/ and board/main.c
 IMAGES = [(0x0, "bootloader.bin"), (0x8000, "partitions.bin"), (0x10000, "firmware.bin"), (0x410000, "ear.bin"), (0x9D0000, "pictures.bin"), (0xCC0000, "voice.bin")]
-TEXT = "clock words more natural text text2 bell say".split()
+TEXT = "clock words more now heard natural text text2 bell say".split()
 
 
 def run(*command, **more):
@@ -138,10 +138,10 @@ def test():
     out = ROOT / "build/test"
     out.mkdir(parents=True, exist_ok=True)
     code = [ROOT / f"src/pip_{x}.c" for x in ("ui", "set", *TEXT)]
-    feed = {"natural": "natural.txt", "say": "say.txt", "talk": "talk.txt"}
+    feed = {"natural": "natural.txt", "say": "say.txt", "talk": "talk.txt", "state": "state.txt"}
     more = {"say": [ROOT / "assets/voice.bin"], "draw": [ROOT / "assets/lemon.bin"]}
     bad = 0
-    for name in "set clock words natural say draw fit talk".split():
+    for name in "set clock words natural say draw fit talk state".split():
         run(os.environ.get("CC", "cc"), "-w", "-O2", "-include", "stdlib.h", "-DPIP_SAY_TEXT", f"-I{ROOT / 'src'}", *(c for c in code if name != "fit" or c.name != "pip_ui.c"), ROOT / f"test/test_{name}.c", "-lm", "-o", out / name)
         text = (ROOT / "test" / feed[name]).read_bytes() if name in feed else None
         last = subprocess.run([str(out / name), *map(str, more.get(name, []))], input=text, capture_output=True, cwd=ROOT)

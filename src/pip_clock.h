@@ -36,6 +36,8 @@ typedef struct {
     int8_t volume;  // what was asked of the volume: -1, 1, PIP_VOL_...
     char title[48], note[160]; int64_t shown_since;
     pip_do_t asked; int64_t ask_until;
+    int fresh, fresh_timer; int64_t fresh_until;  // what was set a moment ago and may still be corrected: 1 that timer, 2 the alarm
+    int32_t rang_ms; char rang_name[32];  // the timer that rang last, for "five more" and "the same again"
     int32_t last_ms; char last_name[32];  // the last timer, for "the same again"
     int64_t fix_until; bool fix_ask; int fix_timer;  // for a while "in the evening" still changes the alarm (-1) or the reminder just set; fix_ask: it was asked
     int said_day;  // for the answer: 0 nothing, 1 on weekdays, 2 every day, 3 the day of the week

@@ -56,6 +56,7 @@ const char *pip_intent_name(int intent);
 int pip_text_repair(const char *heard, char *out, int cap);
 void pip_text_understand(const char *fixed, pip_result_t *out);
 void pip_text_second(const char *fixed, pip_result_t *out);  // the model that learned everyday sentences: asked only when the first one finds no order
+bool pip_text_second_knows(const char *word);  // a word of its list of about nine thousand
 void pip_text_second_lean(float more);
 bool pip_text_second_time(const char *fixed, pip_result_t *out);  // an alarm at the only time of day in the sentence
 float pip_text_second_order(void);  // 0 to 1: how likely the last sentence it read was an order

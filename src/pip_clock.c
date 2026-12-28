@@ -41,7 +41,7 @@ static void pomo_step(pip_clock_t *c, int64_t from) {  // work -> break -> work 
 }
 void pip_clock_time(pip_clock_t *c, int64_t now, int64_t wall) {
     c->now = now; c->wall = wall;
-    for (int i = 0; i < PIP_TIMERS; i++) { pip_count_t *t = &c->timer[i]; if (t->on && t->running && now >= t->at) { char s[48]; t->on = false; c->changes++; c->ring_note = t->remind; if (t->name[0]) { snprintf(s, sizeof s, t->remind ? "%s" : "%s is done!", t->name); if (s[0] >= 'a' && s[0] <= 'z') s[0] -= 32; } else copy(s, "Time's up!", sizeof s); ring(c, 1, s); pip_say_ring(c, t->name); } }
+    for (int i = 0; i < PIP_TIMERS; i++) { pip_count_t *t = &c->timer[i]; if (t->on && t->running && now >= t->at) { char s[48]; t->on = false; c->changes++; c->rang_ms = t->total; copy(c->rang_name, t->remind ? "" : t->name, sizeof c->rang_name); c->ring_note = t->remind; if (t->name[0]) { snprintf(s, sizeof s, t->remind ? "%s" : "%s is done!", t->name); if (s[0] >= 'a' && s[0] <= 'z') s[0] -= 32; } else copy(s, "Time's up!", sizeof s); ring(c, 1, s); pip_say_ring(c, t->name); } }
     for (int guard = 0; guard < 64 && c->pomo.on && c->pomo.running && now >= c->pomo.at; guard++) { pomo_step(c, c->pomo.at); if (c->pomo.on) { if (c->ring != 1 && c->ring != 2) { c->ring = 3; c->ring_until = now + 4000; pip_say_ring(c, ""); } if (c->view != PIP_DONE) view(c, PIP_POMODORO, 0); } }
     if (c->watch.on && !c->watch.running && now - c->watch.since > 300000) { c->watch.on = false; if (c->view == PIP_STOPWATCH) home(c); }  // stands still for five minutes: the clock comes back
     if (c->alarm.nap && wall >= c->alarm.nap) { c->alarm.nap = 0; c->changes++; ring(c, 2, "Good morning!"); }
@@ -71,7 +71,7 @@ bool pip_clock_do(pip_clock_t *c, const pip_do_t *d) {
             for (i = 0; i < PIP_TIMERS && c->timer[i].on; i++) { }
             if (d->name[0]) for (int k = 0; k < PIP_TIMERS; k++) if (c->timer[k].on && is(c->timer[k].name, d->name)) i = k;
             if (i == PIP_TIMERS) return none(c, "four timers are running already");
-            begin(c, i, d->seconds * 1000, d->name); if (d->remind) { c->timer[i].remind = true; copy(c->did, d->at ? "remind.at" : "remind.in", sizeof c->did); if (d->at) { c->fix_until = c->wall + 25; c->fix_timer = i; c->fix_ask = false; } } else { c->last_ms = d->seconds * 1000; copy(c->last_name, d->name, sizeof c->last_name); } return true;
+            begin(c, i, d->seconds * 1000, d->name); c->fresh = 1; c->fresh_timer = i; c->fresh_until = c->now + 45000; if (d->remind) { c->timer[i].remind = true; copy(c->did, d->at ? "remind.at" : "remind.in", sizeof c->did); if (d->at) { c->fix_until = c->wall + 25; c->fix_timer = i; c->fix_ask = false; } } else { c->last_ms = d->seconds * 1000; copy(c->last_name, d->name, sizeof c->last_name); } return true;
         }
         if (is(v, "again")) { if (c->last_ms <= 0) return none(c, "no timer is running"); pip_do_t a = PIP_DO("timer.start"); a.seconds = c->last_ms / 1000; copy(a.name, c->last_name, sizeof a.name); return pip_clock_do(c, &a); }
         if (d->all) {
@@ -107,7 +107,7 @@ bool pip_clock_do(pip_clock_t *c, const pip_do_t *d) {
             if (d->day == 2) at += DAY; else while (at <= c->wall) at += d->half || h > 12 || h == 0 ? DAY : DAY / 2;  // half not said: the next time the clock shows it
             if (d->day == 1 && at >= today + DAY) return none(c, "that time is over today");
             if (d->repeat >= 0) { c->rule.repeat = d->repeat; c->said_day = d->at ? 3 : d->repeat; } if (d->at) at = d->at;
-            alarm_at(c, d->day || d->at ? at : workday(c, at)); view(c, PIP_ALARM, 6); if (h > 0 && h < 24) { c->fix_until = c->wall + 25; c->fix_timer = -1; c->fix_ask = d->guess && !d->half && !d->day && c->alarm.at - c->wall > 6 * 3600; } return true;
+            alarm_at(c, d->day || d->at ? at : workday(c, at)); view(c, PIP_ALARM, 6); c->fresh = 2; c->fresh_until = c->now + 45000; if (h > 0 && h < 24) { c->fix_until = c->wall + 25; c->fix_timer = -1; c->fix_ask = d->guess && !d->half && !d->day && c->alarm.at - c->wall > 6 * 3600; } return true;
         }
         if (is(v, "flip")) {  // d->half: 1 morning, 2 evening, 0 the other one
             const int k = c->fix_timer; copy(c->did, k < 0 ? "alarm.set" : "remind.at", sizeof c->did); int64_t *a = &c->alarm.at, x = k < 0 ? *a : c->wall + (left_of(&c->timer[k], c->now) + 500) / 1000; const int h = x / 3600 % 24, to = d->half ? d->half == 2 : h < 12; if ((h >= 12) != to) x += to ? DAY / 2 : -DAY / 2; while (x <= c->wall) x += DAY; if (x - c->wall > DAY && !c->said_day) x -= DAY;
