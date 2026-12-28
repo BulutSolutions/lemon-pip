@@ -14,6 +14,7 @@ void pip_say_volume(pip_clock_t *c, int level) { begin(c); add(c, SAY_OKAY); if 
 void pip_say_ask(pip_clock_t *c, const char *t) { one(c, strstr(t, "alarm") || strstr(t, "wake me") || strstr(t, "remind me") ? SAY_WHEN : strstr(t, "timer") || strstr(t, "countdown") || strstr(t, "count down") ? SAY_HOW_LONG : SAY_AGAIN); }
 int pip_say_join(int16_t *say, int n) { return n > 1 && say[n - 1] == SAY_NOW ? n - 1 : n; }
 void pip_say_help(pip_clock_t *c) { one(c, SAY_HELP); }
+void pip_say_cannot(pip_clock_t *c) { one(c, SAY_CANNOT); }
 void pip_say_morning(pip_clock_t *c) { begin(c); if (c->wall / 3600 % 24 < 12) add(c, SAY_MORNING); add(c, SAY_ITS); at(c, c->wall, false); end(c); }
 void pip_say_ring(pip_clock_t *c, const char *name) {
     static const char *const N[] = {"egg", "pasta", "pizza", "tea", "rice", "coffee", "bread", "cake", "chicken", "soup", "steak", "laundry"};

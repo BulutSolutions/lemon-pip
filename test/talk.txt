@@ -567,3 +567,15 @@ idle|pop on a thirty minute nap timer and turn the volume down|timer 1800 nap + 
 alarm|check when the alarm goes off and make it a bit louder|tell alarm + volume up
 idle|set a timer for ten minutes and turn the volume up|timer 600 + volume up
 idle|turn the volume down|volume down
+# several orders in one sentence, wishes no clock can grant, the voice, something that cooks (2026-12-28)
+idle|set timers for five, ten and fifteen minutes|timer 300 + timer 600 + timer 900
+timer|cancel the timer, start the stopwatch and tell me the time|cancel timer + stopwatch start + tell time
+idle|set a five minute timer then set an alarm for seven a m and turn the volume down|timer 300 + alarm 07:00 + volume down
+timer|add two minutes, turn your voice up and tell me what's left|left 660 + volume up + tell left
+idle|what's the weather like tomorrow|cannot
+idle|play some music|cannot
+idle|turn on the kitchen lights|cannot
+timer|call my mom|cannot
+idle|you're way too loud|volume down
+idle|i can barely hear you|volume up
+idle|my eggs just went into the boiling water|ask length

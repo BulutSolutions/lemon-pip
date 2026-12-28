@@ -11,6 +11,7 @@ void pip_say_volume(pip_clock_t *c, int level);  // "Okay, four"; 0 = only "Okay
 void pip_say_ask(pip_clock_t *c, const char *part);  // "For how long?", "For what time?" or "Sorry, could you say that again?"
 int pip_say_join(int16_t *say, int n);  // another answer follows: without "starting now"
 void pip_say_help(pip_clock_t *c);
+void pip_say_cannot(pip_clock_t *c);  // "Sorry, I can't do that. I only keep time."
 typedef struct { const uint8_t *at; int left, half, p, i; } pip_piece_t;
 bool pip_piece_start(pip_piece_t *s, const void *file, int piece);
 int pip_piece_fill(pip_piece_t *s, int16_t *to, int n);             // how many samples came, 0 = over

@@ -41,7 +41,7 @@ typedef struct {
     int said_day;  // for the answer: 0 nothing, 1 on weekdays, 2 every day, 3 the day of the week
     bool ring_note;  // it rings for a reminder
     char did[28]; bool many;             // what the last sentence did, for the answer; many: it was meant for all
-    int16_t say[24]; int say_n; unsigned say_no;  // the pieces of the answer (pip_say.c); say_no grows with each new one
+    int16_t say[40]; int say_n; unsigned say_no;  // the pieces of the answer (pip_say.c); say_no grows with each new one
 } pip_clock_t;
 typedef struct { int year, month, day; } pip_date_t;
 pip_date_t pip_clock_date(int64_t local);
