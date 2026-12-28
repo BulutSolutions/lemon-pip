@@ -504,3 +504,11 @@ idle|give me the time|tell time
 idle|do you know what time it is|tell time
 idle|is it lunchtime yet what time is it|tell time
 idle|see how long it takes me to run a mile|stopwatch start
+idle|might you set a chime for nine o'clock tonight thanks|alarm 21:00
+idle|would you mind waking me at eight o'clock tonight|alarm 20:00
+timer|actually leave forty five minutes on it|left 2700
+timer|under five minutes left|tell left
+alarm|no alarm today please|cancel alarm
+alarm|my nails are dry now call off the nail alarm|cancel alarm
+idle|how are we doing for time|tell time
+idle|time please|tell time
