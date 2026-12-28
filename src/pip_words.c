@@ -114,6 +114,7 @@ static bool chat(const char *t, bool meant) {  // "bake the potatoes for forty f
 #define CERTAIN .98f
 #endif
 static bool certain(const char *t, const pip_result_t *r) {  // in the room: both models read the same timer and the second has no doubt, so there is no need to ask
+    if (!strncmp(t, "i want to ", 10) || !strncmp(t, "i'm going to ", 13) || !strncmp(t, "i'm gonna ", 10) || !strncmp(t, "we ", 3) || !strncmp(t, "i have to ", 10) || !strncmp(t, "i need to ", 10)) return false;  // may be a plan told to somebody
     static pip_result_t p; pip_text_second_limits(.9f, .6f, CERTAIN); pip_text_second(t, &p); return order(&p) && p.count == 1 && p.commands[0].intent == r->commands[0].intent && p.commands[0].duration_s == r->commands[0].duration_s && p.commands[0].duration_s > 0;
 }
 static bool is(const pip_result_t *r, const char *n) { return order(r) && !strcmp(pip_intent_name(r->commands[0].intent), n); }
