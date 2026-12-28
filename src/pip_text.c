@@ -476,6 +476,9 @@ static Prediction predict(Word *w, int n, bool shorter) {
         float lp=log_prob(logits,k,win);
         *heads[a]=win;
         if (!a) p.command=expf(log_prob(logits,k,0));
+#ifdef PIP_TEXT_SECOND
+        if (!a) order_like=p.command;
+#endif
         if (lp<logf(a?SURE:SURE_ORDER)) p.confident=false;
         p.score+=lp;
         offset+=k;

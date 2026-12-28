@@ -106,6 +106,10 @@ static bool wakes(const char *t, pip_result_t *r) {  // after the talk key, no a
     char first[24]; snprintf(first, sizeof first, "%.*s", (int)strcspn(t, " "), t); if (!holds(t, UP) || holds(t, NO) || same(first, ASK)) return false;
     if (strstr(t, "don't ") && !strstr(t, " till ") && !strstr(t, " until ") && !strstr(t, " past ") && !strstr(t, "don't forget") && !strstr(t, "don't let me")) return false; static pip_result_t p; if (!pip_text_second_time(t, &p)) return false; *r = p; return true;
 }
+static bool chat(const char *t, bool meant) {  // "bake the potatoes for forty five minutes": no word of an order, and the second model is sure that it is talk
+    static const char *const OWN[] = {"timer", "alarm", "stopwatch", "countdown", "pomodoro", "remind", "wake me", "set ", "start ", "count ", "how long", "how much", "what time", 0};
+    if (holds(t, OWN)) return false; static pip_result_t p; pip_text_second(t, &p); return pip_text_second_order() < (meant ? .05f : .15f);
+}
 static bool is(const pip_result_t *r, const char *n) { return order(r) && !strcmp(pip_intent_name(r->commands[0].intent), n); }
 static const char *hear(pip_clock_t *c, const char *heard, bool meant, void (*take)(bool), pip_result_t *r, char *text, int cap) {
     if (!take) take = none; memset(r, 0, sizeof *r); r->outcome = PIP_REJECT; pip_words_fix(heard, text, cap); if (!text[0]) return "nothing";
@@ -118,6 +122,7 @@ static const char *hear(pip_clock_t *c, const char *heard, bool meant, void (*ta
     }
     if (how && order(r) && !r->commands[0].name[0] && !strcmp(pip_intent_name(r->commands[0].intent), "timer.start")) snprintf(r->commands[0].name, sizeof r->commands[0].name, "%s", name);
     if (order(r) && other(text, r)) how = 0;
+    if (order(r) && strlen(text) > 14 && chat(text, meant)) { memset(r, 0, sizeof *r); r->outcome = PIP_REJECT; return "no"; }
     if (meant && !c->ring) { take(true); const bool on = c->alarm.on; take(false); if (asks(text, runs, on, r)) how = 0; if (!on && is(r, "alarm.query") && wakes(text, r)) how = 0; }
     take(true); if (how == 2 && !meant && order(r)) { pip_do_t d = PIP_DO(pip_intent_name(r->commands[0].intent)); d.seconds = r->commands[0].duration_s; d.hour = r->commands[0].hour; d.minute = r->commands[0].minute; d.half = r->commands[0].meridiem; d.day = PIP_COMMAND_DAY(r->commands[0]); snprintf(d.name, sizeof d.name, "%s", r->commands[0].name); if (pip_clock_runs(c)) { take(false); return "talk"; } pip_clock_ask(c, &d); take(false); return "asked"; }
     pip_words_act(c, text, r); take(false); return how ? "natural" : order(r) ? "plain" : r->outcome == PIP_CLARIFY ? "unclear" : "no";

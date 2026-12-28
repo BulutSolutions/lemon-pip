@@ -3,6 +3,8 @@
 #include <stdint.h>
 static float sure[3] = {.8f, .8f, .9f};
 void pip_text_second_limits(float order, float word, float whole) { sure[0] = order; sure[1] = word; sure[2] = whole; }
+static float order_like;  // of the last sentence: how likely it is an order at all
+float pip_text_second_order(void) { return order_like; }
 static float lean;  // above 0: the sentence was said to the device, so it is more likely an order than talk
 void pip_text_second_lean(float more) { lean = more; }
 static uint32_t never;  // orders that make no sense now, one bit each: no lap without a stopwatch
