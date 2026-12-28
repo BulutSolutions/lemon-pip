@@ -512,3 +512,6 @@ alarm|no alarm today please|cancel alarm
 alarm|my nails are dry now call off the nail alarm|cancel alarm
 idle|how are we doing for time|tell time
 idle|time please|tell time
+timer|cancel the timer and tell me the time|cancel timer + tell time
+timer|cancel the timer and what time is it|cancel timer + tell time
+timer|stop counting for a minute|pause
