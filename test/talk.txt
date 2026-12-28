@@ -515,3 +515,49 @@ idle|time please|tell time
 timer|cancel the timer and tell me the time|cancel timer + tell time
 timer|cancel the timer and what time is it|cancel timer + tell time
 timer|stop counting for a minute|pause
+idle|set an alarm for twenty to nine in the morning|alarm 08:40
+idle|wake me at twenty five to seven a m|alarm 06:35
+idle|alarm at five past eight in the evening|alarm 20:05
+idle|wake me at quarter to midnight|alarm 23:45
+idle|set an alarm for ten to midnight|alarm 23:50
+idle|set an alarm for half past midnight|alarm 00:30
+idle|wake me at a quarter past noon|alarm 12:15
+idle|set an alarm for seven oh five a m|alarm 07:05
+idle|set an alarm for six hundred hours|alarm 06:00
+idle|set an alarm for seven a m no eight a m|alarm 08:00
+idle|wake me at six sorry six thirty in the morning|alarm 06:30
+idle|set the alarm for nine thirty five p m|alarm 21:35
+idle|i need waking at three in the afternoon|alarm 15:00
+idle|alarm for eleven at night please|alarm 23:00
+idle|set an alarm for two in the morning|alarm 02:00
+idle|set an alarm for first thing at six a m|alarm 06:00
+idle|wake me at five thirty a m every weekday|alarm 05:30 weekdays
+idle|alarm every day at half past nine at night|alarm 21:30 everyday
+idle|set a timer for an hour and ten|timer 4200
+idle|set a timer for one twenty five no sorry thirty five minutes|timer 2100
+idle|set a timer for seventy five seconds|timer 75
+idle|set a timer for a hundred and twenty seconds|timer 120
+idle|set a timer for three hours and five minutes|timer 11100
+idle|set a timer for one and a half minutes|timer 90
+idle|set a timer for a minute and three quarters|timer 105
+idle|set a timer for two and three quarter minutes|timer 165
+idle|timer for quarter of an hour|timer 900
+idle|eight and a half minutes for the brownies|timer 510 brownies
+idle|set a timer for five minutes and thirty seconds|timer 330
+idle|remind me in fifteen minutes to move the car|reminder 900
+idle|tell me in half an hour to take my tablets|reminder 1800
+idle|ping me in ninety seconds to flip the pancakes|reminder 90
+idle|in an hour and a half tell me to leave|reminder 5400
+idle|remind me to call the vet in two hours|reminder 7200
+idle|nudge me in ten to check the oven|reminder 600
+timer|make it an hour|left 3600
+timer|add ninety seconds|left 630
+timer|add an hour and five minutes|left 4440
+timer|subtract forty five seconds|left 495
+timer|run the full ten minutes again|restart
+timer|start the ten minutes again|restart
+timer|give me the whole ten minutes again|restart
+timer|back to ten minutes and go|restart
+pasta|start the pasta over|restart
+pasta|rerun the pasta timer|restart
+pasta|restart the pasta|restart
