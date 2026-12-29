@@ -146,6 +146,14 @@ static void bars(const pip_state_t *s) {  // when it listens, three bars on each
     const int cy = 349; if (s->deaf == 2) { icon('m', C, cy, 0x5A6472); return; } if (!s->hears) return;
     for (int i = 0; i < 3; i++) for (int k = -1; k < 2; k += 2) { const int x = C + k * (5 + i * 10), h = 4 + 7 * lim(.18f * (1 + sinf(s->t * 5 - i * 1.1f)) / 2 + s->level * (.35f + .65f * fabsf(sinf(s->t * 9 + i * 2.1f + k))), 0, 1); if (cy + h < Top || cy - h > End) continue; for (int y = most(cy - h, Top); y < least(cy + h, End); y++) for (int j = -3; j < 3; j++) { const float e = fabsf(y + .5f - cy) - (h - 3), d = j + .5f; dot(x + j, y, c565(LEMON), 3.5f - sqrtf(d * d + (e > 0 ? e * e : 0))); } }
 }
+// The small line of the clock and of a running time. While somebody talks, and a moment longer, the words that were heard stand there instead.
+static bool Lined(int screen) { return screen == PIP_IDLE || screen == PIP_TIMER || screen == PIP_POMODORO || screen == PIP_STOPWATCH; }
+static void line(const pip_state_t *s, const char *t, int top, uint32_t col, int width) { if (s->words[0]) wrap(&f_small, s->words, C, 308, width, 2, SOFT); else write(&f_text, t, C, top, col); }
+void pip_ui_heard(pip_state_t *s, const char *heard, bool talks, int64_t now, int64_t *until) {
+    if (!Lined(s->screen)) return;
+    if (talks) *until = now + PIP_HEARD_MS;
+    if (now < *until) snprintf(s->words, sizeof s->words, "%s", heard); else s->words[0] = 0;
+}
 static void idle_place(const pip_state_t *s, int *x, int *y) { float m = s->minute / 60.f * TAU; *x = C + sinf(m) * 190; *y = C - cosf(m) * 184; }
 
 void pip_ui_draw(uint16_t *out, int top, int rows, const pip_state_t *s) {
@@ -156,13 +164,13 @@ void pip_ui_draw(uint16_t *out, int top, int rows, const pip_state_t *s) {
     case PIP_IDLE:
         for (int i = 0; i < 12; i++) r1[i] = 214;
         ring_bars(199, r1, false, 1); idle_place(s, &x, &y); lemon(pose(s), x, y + 48);
-        if (s->hour < 0) write(&f_title, "Say a command", C, 216, TEXT); else { sprintf(a, "%d:%02d", twelve(s), s->minute); write(&f_huge, a, C, 168, TEXT); if (!s->no_date) write(&f_text, s->label, C, 290, MUTED); } bars(s); break;
+        if (s->hour < 0) write(&f_title, "Say a command", C, 216, TEXT); else { sprintf(a, "%d:%02d", twelve(s), s->minute); write(&f_huge, a, C, 168, TEXT); } if (s->words[0] || (s->hour >= 0 && !s->no_date)) line(s, s->label, 290, MUTED, 330); bars(s); break;
     case PIP_LISTEN:
         for (int i = 0; i < 12; i++) r1[i] = 172 + 42 * lim(s->level * (.12f + 1.1f * fabsf(sinf(s->t * 6.1f + i * 2.4f) * cosf(s->t * 3.3f + i))), 0, 1);
         ring_bars(164, r1, true, 1); if (s->words[0]) wrap(&f_text, s->words, C, C, 238, 5, TEXT); else lemon(pose(s), C, 350); break;
     case PIP_TIMER: case PIP_POMODORO:
         for (int i = most(Top, 0); i < End; i++) memcpy(Out + (i - Top) * N, Dim + i * N, N * 2);
-        ring_pieces(s); clock_text(a, s->left); { const bool h = strlen(a) > 5; write(h ? &f_big : &f_time, a, C, h ? 204 : 165, s->paused ? MUTED : TEXT); } write(&f_text, s->paused ? "paused" : s->label, C, 294, s->paused ? LEMON : MUTED);
+        ring_pieces(s); clock_text(a, s->left); { const bool h = strlen(a) > 5; write(h ? &f_big : &f_time, a, C, h ? 204 : 165, s->paused ? MUTED : TEXT); } line(s, s->paused ? "paused" : s->label, 294, s->paused ? LEMON : MUTED, 256);
         if (s->screen == PIP_POMODORO) { int n = s->rounds > 0 ? s->rounds : 4, gap = n > 6 ? 13 : 26; for (int i = 0; i < n; i++) disc(C - (n - 1) * gap / 2.f + i * gap, 146, n > 6 ? 4 : 7, i < s->round ? LEMON : i == s->round ? LEMON_IN : 0x3A3216, 1); } bars(s); break;
     case PIP_DONE:
         for (int i = 0; i < 12; i++) r1[i] = 208 + 7 * sinf(s->t * 4);
@@ -175,7 +183,7 @@ void pip_ui_draw(uint16_t *out, int top, int rows, const pip_state_t *s) {
         int sec = s->left; for (int i = 0; i < 60; i++) { float g = i * TAU / 60, gx = C + sinf(g) * 212, gy = C - cosf(g) * 212; if (gy > Top - 12 && gy < End + 12) disc(gx, gy, i % 5 ? 6 : 9, i <= sec % 60 ? mixc(LEMON_IN, LEMON, i / 60.f) : LOW, 1); }
         float g = sec % 60 * TAU / 60; if (!s->paused) glow(C + sinf(g) * 212, C - cosf(g) * 212, 26, LEMON, .5f);
         if (sec < 3600) sprintf(a, "%d:%02d", sec / 60, sec % 60); else sprintf(a, "%d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60);
-        const pip_font_t *f = sec < 3600 ? &f_huge : &f_big; int w = wide(f, a, strlen(a)), at = sec < 3600 ? 168 : 190; sprintf(b, ".%d", (int)((s->left - sec) * 10)); write(f, a, C - 20, at, s->paused ? MUTED : TEXT); write(&f_title, b, C - 20 + w / 2.f + 18, 222, LEMON); write(&f_text, s->paused ? "paused" : s->label, C, 298, s->paused ? LEMON : MUTED); bars(s); if (s->paused) { pill(166, 386, 314, 430, 0x2A3038); write(&f_small, "Close", C, 395, TEXT); } break; }
+        const pip_font_t *f = sec < 3600 ? &f_huge : &f_big; int w = wide(f, a, strlen(a)), at = sec < 3600 ? 168 : 190; sprintf(b, ".%d", (int)((s->left - sec) * 10)); write(f, a, C - 20, at, s->paused ? MUTED : TEXT); write(&f_title, b, C - 20 + w / 2.f + 18, 222, LEMON); line(s, s->paused ? "paused" : s->label, 298, s->paused ? LEMON : MUTED, 330); bars(s); if (s->paused) { pill(166, 386, 314, 430, 0x2A3038); write(&f_small, "Close", C, 395, TEXT); } break; }
     case PIP_SETTINGS: settings(s); break;
     default: lemon(pose(s), C, 322); write(&f_title, s->label[0] ? s->label : "Say it again?", C, 336, TEXT); wrap(&f_small, s->words, C, 404, 380, 2, MUTED);
     }
@@ -184,9 +192,9 @@ void pip_ui_draw(uint16_t *out, int top, int rows, const pip_state_t *s) {
 static void mark(uint32_t *b, int from, int to) { for (int i = most(from, 0) / 16; i <= least(to, N - 1) / 16; i++) *b |= 1u << i; }
 void pip_ui_changed(const pip_state_t *a, const pip_state_t *b, uint32_t *bands) {
     *bands = 0; int x, y;
-    if (a->screen != b->screen || a->paused != b->paused || a->round != b->round || a->resting != b->resting || a->hour != b->hour || a->minute != b->minute || a->total != b->total || a->h24 != b->h24 || a->no_date != b->no_date || a->deaf != b->deaf || a->hears != b->hears || a->asleep != b->asleep || a->wake != b->wake || a->page != b->page || (b->screen == PIP_SETTINGS && (a->down != b->down || (b->down && (a->fx != b->fx || a->fy != b->fy)))) || memcmp(a->val, b->val, sizeof a->val) || memcmp(a->text, b->text, sizeof a->text) || strcmp(a->label, b->label) || strcmp(a->words, b->words) || (b->screen != PIP_LISTEN && b->screen != PIP_DONE && (int)(a->left + (b->screen == PIP_STOPWATCH ? 0 : .999f)) != (int)(b->left + (b->screen == PIP_STOPWATCH ? 0 : .999f)))) { *bands = (1u << 30) - 1; return; }
+    if (a->screen != b->screen || a->paused != b->paused || a->round != b->round || a->resting != b->resting || a->hour != b->hour || a->minute != b->minute || a->total != b->total || a->h24 != b->h24 || a->no_date != b->no_date || a->deaf != b->deaf || a->hears != b->hears || a->asleep != b->asleep || a->wake != b->wake || a->page != b->page || (b->screen == PIP_SETTINGS && (a->down != b->down || (b->down && (a->fx != b->fx || a->fy != b->fy)))) || memcmp(a->val, b->val, sizeof a->val) || memcmp(a->text, b->text, sizeof a->text) || strcmp(a->label, b->label) || (!Lined(b->screen) && strcmp(a->words, b->words)) || (b->screen != PIP_LISTEN && b->screen != PIP_DONE && (int)(a->left + (b->screen == PIP_STOPWATCH ? 0 : .999f)) != (int)(b->left + (b->screen == PIP_STOPWATCH ? 0 : .999f)))) { *bands = (1u << 30) - 1; return; }
     if ((b->screen == PIP_TIMER || b->screen == PIP_POMODORO) && b->total < 60 && a->left != b->left) { *bands = (1u << 30) - 1; return; }
-    bool face = pose(a) != pose(b); if (b->hears) mark(bands, 337, 361);
+    bool face = pose(a) != pose(b); if (b->hears) mark(bands, 337, 361); if (strcmp(a->words, b->words)) mark(bands, 272, 345);
     switch (b->screen) {
     case PIP_IDLE: idle_place(b, &x, &y); if (face) mark(bands, y - 56, y + 50); break;
     case PIP_LISTEN: case PIP_DONE: *bands = (1u << 30) - 1; break;

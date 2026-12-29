@@ -1,5 +1,6 @@
 // The whole face of the voice timer: one picture of 480 x 480 from one state. Plain C, no library, the same file on the board and in the emulator.
 #pragma once
+#include <stdbool.h>
 #include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
@@ -27,6 +28,8 @@ typedef struct {
 } pip_state_t;
 void pip_ui_start(uint16_t *lit, uint16_t *dim, uint8_t *map, uint16_t *half);  // half: 336 * 176, the half slice of the alarm; the others 480 * 480 each: the slice full, empty and which piece and radius a point has; drawn once
 void pip_ui_lemon(const void *file);  // the pictures of the lemon (assets/lemon.bin), must stay there; without them the screens show no figure
+enum { PIP_HEARD_MS = 2500 };  // so long the words stay after the last one
+void pip_ui_heard(pip_state_t *s, const char *heard, bool talks, int64_t now, int64_t *until);  // puts what is being said on the clock or the running time, so that talk always shows; until: kept by the caller, starts at 0
 void pip_ui_draw(uint16_t *out, int top, int rows, const pip_state_t *s);  // some rows of the picture, RGB565
 void pip_ui_changed(const pip_state_t *a, const pip_state_t *b, uint32_t *bands);  // which of the 30 bands of 16 rows differ between two states
 #ifdef __cplusplus
