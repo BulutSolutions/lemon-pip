@@ -10,7 +10,7 @@ void tasr_seg_init(tasr_seg_t *s, int16_t *buf, int cap)
     s->cap = cap;
 }
 
-static void near_start(tasr_seg_t *s) { s->now = s->was = s->loud = 0.f; s->busy = 1.f; s->since = s->far = s->still = 0; memset(s->old, 0, sizeof s->old); }
+static void near_start(tasr_seg_t *s) { s->now = s->was = s->loud = 0.f; s->busy = 1.f; s->since = s->far = 0; memset(s->old, 0, sizeof s->old); }
 
 void tasr_seg_next(tasr_seg_t *s)
 {
@@ -32,13 +32,12 @@ static int near_block(tasr_seg_t *s, int voiced)
 {
     s->loud = s->e > s->loud ? s->e : s->loud * 0.995f;                        // the loudest so far, 1 dB less each second
     s->far = s->e > s->loud * TASR_SEG_FAR ? 0 : s->far + 1;
-    s->still = s->far ? s->still + !voiced : 0;                                 // real silence is left to the usual rule
     s->busy = 0.97f * s->busy + 0.03f * voiced;                                 // did somebody talk all the time until now
     s->now = 0.6f * s->now + 0.4f * s->e; s->since++;
     if (s->since > TASR_SEG_JUMP_AFTER && s->busy > 0.6f && s->was > 0.f && s->now > s->was * TASR_SEG_JUMP) return 1;
     const int i = s->since % TASR_SEG_LAG; const float before = s->old[i]; s->old[i] = s->now;
     s->was = before > s->was ? before : s->was * 0.995f;
-    return s->far > TASR_SEG_FAR_BLOCKS && s->still * 5 < s->far * 2 ? 2 : 0;
+    return s->far > TASR_SEG_FAR_BLOCKS ? 2 : 0;
 }
 
 int tasr_seg_vad(tasr_seg_t *s, const int16_t *in, int16_t *out, int k)

@@ -28,7 +28,7 @@ typedef struct {
     // a piece also ends when that voice sets in, and when it has stopped although the others talk on.
     int near, jump;     // jump: the last piece ended because a nearer voice set in; its beginning is kept for the next piece
     float e, now, was, busy, loud, old[TASR_SEG_LAG];
-    int since, far, still;
+    int since, far;
 } tasr_seg_t;
 
 void tasr_seg_init(tasr_seg_t *s, int16_t *buf, int cap);
