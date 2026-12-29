@@ -579,3 +579,29 @@ timer|call my mom|cannot
 idle|you're way too loud|volume down
 idle|i can barely hear you|volume up
 idle|my eggs just went into the boiling water|ask length
+# set d, 2026-12-28: several orders in one sentence, small mishearings, a timer wish without a length
+idle|what time is it can you remind me in ten minutes to take the rolls out|tell time + reminder 600
+idle|what time is it and remind me in ten minutes to take the rolls out|tell time + reminder 600
+idle|what's the time and could you set a timer for five minutes|tell time + timer 300
+idle|what's the date can you set an alarm for seven a m|tell date + alarm 07:00
+idle|let me have two minutes in fifteen seconds on a timer|timer 135
+idle|set a timer for three minutes in thirty seconds|timer 210
+idle|set a timer for two minutes and fifteen seconds|timer 135
+idle|start a fresh timer for a minute and a quart|timer 75
+idle|start a fresh timer for a minute and a quarter|timer 75
+idle|set a timer for a minute and a ho|timer 90
+idle|i want two timers one for forty seconds and one for a minute and a half|timer 40 + timer 90
+idle|i want two timer is one for forty seconds and one for a minute and a half|timer 40 + timer 90
+idle|need timers for a quarter of an hour half an hour and three quarters of an now|timer 900 + timer 1800 + timer 2700
+idle|need timers for a quarter of an hour half an hour and three quarters of an hour|timer 900 + timer 1800 + timer 2700
+timer|remind me in twelve minutes to get the baby up and add forty five seconds to the timer then start the stopwatch|reminder 720 + left 585 + stopwatch start
+timer|add forty five seconds to the timer and remind me in twelve minutes to get the baby up|left 585 + reminder 720
+timer|remind me in ten minutes to call mum and pause the timer|reminder 600 + pause
+timer|take ninety seconds off that timer then put your voice on level to|left 450 + volume 2
+timer|put your voice on level two|volume 2
+idle|set your voice to level for|volume 4
+timer|cancel my timer turn your voice down and remind me in six minutes to drain the sink and tell me the date|cancel timer + volume down + reminder 360 + tell date
+alarm|cancel my alarm and then remind me in a quarter of an hour to feed the dogs and speak up a bit|cancel alarm + reminder 900 + volume up
+idle|remind me in ten minutes to feed the cat and tell me the time|reminder 600 + tell time
+timer|remind me in twenty minutes to call mum and cancel the timer|reminder 1200 + cancel timer
+idle|start the stopwatch what time is it set a timer for ten minutes|stopwatch start + tell time + timer 600

@@ -28,3 +28,25 @@ idle|set a timer for fifteen seconds / sorry i meant minutes|timer 900
 idle|wake me at seven a m / actually make it half past|alarm 07:30
 idle|set an alarm for six p m / no half past six this evening|alarm 18:30
 two|put five more minutes on the pausta timer|left pasta 840
+# 2026-12-28
+paused|pick up where we left off on the timer|resume
+paused|pick up when we left off on the timer|resume
+paused|carry on from where we left off|resume
+paused|pick up where you left off|resume
+paused|clear the pause countdown please|cancel
+paused|whats it sitting at now|tell left
+paused|what's it sitting at|tell left
+two|keep my place on the egg timer and pause it|pause eggs
+two|pause the egg timer and keep my place|pause eggs
+two|hold the pasta timer where it is|pause pasta
+watch|what's my lap time so far|tell watch
+watch|what's my time so far|tell watch
+pomo|i'm packing up for the day end this pomodoro|stop
+pomo|i'm packing up for the day and this pomodoro|stop
+pomo|end the pomodoro i'm done for today|stop
+pomo|stop the pomodoro i'm done for today|stop
+alarm|remind me what time i picked for sunday morning|tell alarm
+alarm|remind me what time i set the alarm for|tell alarm
+alarm|remind me what time my alarm is|tell alarm
+alarm|move my wake up call to half six tomorrow morning|alarm 06:30
+ringing|give me another minute and a half|timer 90
