@@ -170,7 +170,7 @@ static void run(void *arg) {
     xTaskCreatePinnedToCore(capture, "mic", 4096, NULL, configMAX_PRIORITIES - 2, NULL, 0); ready = true; out("READY psram %u KB internal %u KB free\n", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024));
     int fed = 0; int64_t taken = 0, work = 0;
     for (;;) {
-        const size_t got = xStreamBufferReceive(sound, in, sizeof in, portMAX_DELAY); taken += got / 2; if (seg.noise_floor < MIC[set.mic]) seg.noise_floor = MIC[set.mic]; const int quiet = seg.silence, n = tasr_seg_feed(&seg, in, got / 2);
+        const size_t got = xStreamBufferReceive(sound, in, sizeof in, portMAX_DELAY); taken += got / 2; if (seg.noise_floor < MIC[set.mic]) seg.noise_floor = MIC[set.mic]; seg.near = !clk.ring; const int quiet = seg.silence, n = tasr_seg_feed(&seg, in, got / 2);
         if (!hearing && !seg.speech && ulTaskNotifyTake(pdTRUE, 0)) { strlcpy(text, typed, sizeof text); obey(text); }
         if (hearing && !seg.speech && !n) { tasr_nemo_stream_reset(st); fed = 0; work = 0; }
         if (!hearing && seg.speech) say("");
@@ -178,7 +178,7 @@ static void run(void *arg) {
         const int have = n ? n : seg.n; if (have > fed) { const int before = tasr_nemo_stream_text(st, NULL, 0); int64_t t = esp_timer_get_time(); const int now = tasr_nemo_stream_feed(st, utt + fed, have - fed); work += esp_timer_get_time() - t; if (now > before) { tasr_nemo_stream_text(st, text, sizeof text); sure = tasr_nemo_stream_sure(st, NULL); say(text); } fed = have; }
         if (!n) continue;
         hearing = true; const int64_t t = esp_timer_get_time(); tasr_nemo_stream_finish(st, text, sizeof text); const int64_t end = esp_timer_get_time(), last = first + (taken - (int64_t)(quiet + 1) * 320) * 1000000 / 16000;  // the last sample that still was speech
-        sure = tasr_nemo_stream_sure(st, NULL); say(text); heard_pcm = utt; heard_n = n; obey(text); heard_pcm = NULL; heard_n = 0; hearing = false; out("FINAL\t%.2f\t%lld\t%lld\t%lld\t%s\t%.2f\n", n / 16000.0, (end - t) / 1000, (esp_timer_get_time() - last) / 1000, work / 1000, text, sure); tasr_nemo_stream_reset(st); fed = 0; work = 0; tasr_seg_next(&seg);
+        sure = tasr_nemo_stream_sure(st, NULL); say(text); heard_pcm = utt; heard_n = n; if (!seg.jump || !(ear == PIP_EAR_TAP || talk_until)) obey(text); /* the others talked before the near voice set in: that is no answer to the key */ heard_pcm = NULL; heard_n = 0; hearing = false; out("FINAL\t%.2f\t%lld\t%lld\t%lld\t%s\t%.2f\n", n / 16000.0, (end - t) / 1000, (esp_timer_get_time() - last) / 1000, work / 1000, text, sure); tasr_nemo_stream_reset(st); fed = 0; work = 0; tasr_seg_next(&seg);
     }
 }
 // The prebuilt libraries set data cache lines of 32 bytes. With 64 the ear is 15 % faster, because it reads megabytes in a row.

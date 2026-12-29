@@ -141,8 +141,8 @@ def test():
     feed = {"natural": "natural.txt", "say": "say.txt", "talk": "talk.txt", "state": "state.txt"}
     more = {"say": [ROOT / "assets/voice.bin"], "draw": [ROOT / "assets/lemon.bin"]}
     bad = 0
-    for name in "set clock words natural say draw fit talk state".split():
-        run(os.environ.get("CC", "cc"), "-w", "-O2", "-include", "stdlib.h", "-DPIP_SAY_TEXT", f"-I{ROOT / 'src'}", *(c for c in code if name != "fit" or c.name != "pip_ui.c"), ROOT / f"test/test_{name}.c", "-lm", "-o", out / name)
+    for name in "set clock words natural say draw fit talk state seg".split():
+        run(os.environ.get("CC", "cc"), "-w", "-O2", "-include", "stdlib.h", "-DPIP_SAY_TEXT", f"-I{ROOT / 'src'}", *(c for c in code if name != "fit" or c.name != "pip_ui.c"), ROOT / f"test/test_{name}.c", *([f"-I{ROOT / 'lib/tinyasr/include'}", ROOT / "lib/tinyasr/tasr_seg.c"] if name == "seg" else []), "-lm", "-o", out / name)
         text = (ROOT / "test" / feed[name]).read_bytes() if name in feed else None
         last = subprocess.run([str(out / name), *map(str, more.get(name, []))], input=text, capture_output=True, cwd=ROOT)
         lines = last.stdout.decode(errors="replace").strip().splitlines()
