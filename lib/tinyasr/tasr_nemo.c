@@ -1264,6 +1264,7 @@ int tasr_nemo_transcribe(const tasr_nemo_t *m, const int16_t *pcm, int n, tasr_d
 #define SMEL 16     // mel row ring
 
 struct tasr_nemo_stream {
+    float sure; int pieces;
     const tasr_nemo_t *m;
     int C, Cs, nl, Lc, Lcp, OMAX, NP, halo;   // C: encoder frames per chunk, Cs = C * stack: front-end frames per chunk
     int8_t *p8;   // [layers][H][NP][dhp] positional rows, row r <-> relative offset OMAX - r
@@ -1437,6 +1438,11 @@ static void s_emit(struct tasr_nemo_stream *s, const float *l)
     } else if (best != s->prev && best != m->V) {
         const int nl = m->tok_len[best];
         if (s->len + nl + 1 < (int)sizeof(s->text)) { memcpy(s->text + s->len, m->tok[best], nl); s->len += nl; s->text[s->len] = 0; }
+    }
+    if (best != m->V && best != s->prev) {   // how sure it is of what it wrote: the mean log-probability of the written pieces
+        float z = 0.f;
+        for (int v = 0; v < V1; v++) z += tasr_fast_expneg(bv - l[v]);
+        s->sure += -tasr_logf(z); s->pieces++;
     }
     s->prev = best;
     s->frames++;
@@ -1789,7 +1795,7 @@ void tasr_nemo_stream_reset(tasr_nemo_stream_t *s)
     s->mel_t = s->c0_next = s->t2_next = s->finished = 0;
     s->T0 = s->T1 = s->T = 0;
     s->nbat = s->nflat = s->t_chunk = s->kbase = s->nk = 0;
-    s->prev = -1; s->len = 0; s->frames = 0; s->text[0] = 0;
+    s->prev = -1; s->len = 0; s->frames = 0; s->text[0] = 0; s->sure = 0.f; s->pieces = 0;
     memset(s->gh, 0, sizeof(float) * m->nl * (2 * s->halo + s->C) * m->d);
     memset(s->vt, 0, (size_t)m->nl * m->h * m->dh * s->Lcp);
     if (s->dec) tasr_decoder_reset(s->dec);
@@ -1827,6 +1833,8 @@ static void s_text(tasr_nemo_stream_t *s, char *text, int maxlen)
     }
     if (text[0] == ' ') memmove(text, text + 1, strlen(text));
 }
+
+float tasr_nemo_stream_sure(const tasr_nemo_stream_t *s, int *pieces) { if (pieces) *pieces = s->pieces; return s->pieces ? s->sure / s->pieces : 0.f; }
 
 int tasr_nemo_stream_text(tasr_nemo_stream_t *s, char *text, int maxlen)
 {

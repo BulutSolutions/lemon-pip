@@ -30,6 +30,7 @@ typedef struct tasr_nemo_stream tasr_nemo_stream_t;
 tasr_nemo_stream_t *tasr_nemo_stream_new(const tasr_nemo_t *m, int chunk, int left, struct tasr_decoder *dec);
 void tasr_nemo_stream_reset(tasr_nemo_stream_t *s);
 int tasr_nemo_stream_feed(tasr_nemo_stream_t *s, const int16_t *pcm, int n);   // returns encoder frames decoded so far
+float tasr_nemo_stream_sure(const tasr_nemo_stream_t *s, int *pieces);  // mean log-probability of the pieces written so far (0 = certain)
 int tasr_nemo_stream_text(tasr_nemo_stream_t *s, char *text, int maxlen);      // partial transcript
 int tasr_nemo_stream_finish(tasr_nemo_stream_t *s, char *text, int maxlen);    // end of utterance: final transcript
 void tasr_nemo_stream_set_sink(tasr_nemo_stream_t *s, float *logits, int max_frames);  // optional raw logits
