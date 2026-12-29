@@ -50,3 +50,35 @@ alarm|remind me what time i set the alarm for|tell alarm
 alarm|remind me what time my alarm is|tell alarm
 alarm|move my wake up call to half six tomorrow morning|alarm 06:30
 ringing|give me another minute and a half|timer 90
+two|the pasta is ruined cancel it|cancel pasta
+two|the eggs are done cancel that one|cancel eggs
+two|the pasta needs longer give it two more minutes|left pasta 660
+ringing|an extra minute and a half please|timer 90
+ringing|can i get an extra two minutes|timer 120
+pomo|stop the pomodoro altogether|stop
+pomo|end the pomodoro we're closing early|stop
+pomo|stop the pomodoro we're closing early|stop
+idle|set a timer for half an hour / cut that in half|timer 900
+idle|set an alarm for half past five / in the evening please|alarm 17:30
+idle|set an alarm for half past five / this evening|alarm 17:30
+idle|set a timer for ten minutes / set it for fifteen|timer 900
+idle|set a timer for ten minutes / split the difference and make it fifteen|timer 900
+idle|i need a timer for ten minutes / sorry fifteen minutes|timer 900
+idle|set a timer for nine hundred seconds / sorry nine hundred and ninety seconds|timer 990
+idle|wake me up tomorrow / at seven / a m|alarm 07:00
+idle|set a timer for ten minutes / actually a hundred and twenty seconds|timer 120
+idle|set a timer for ten minutes / no one hundred seconds|timer 100
+idle|set a timer for ten minutes / add a hundred and twenty seconds|timer 720
+paused|add one hundred and twenty seconds|left 660
+two|add a hundred seconds to the pasta|left pasta 640
+idle|wake me up at half past five / in the evening|alarm 17:30
+idle|wake me at half past five / this evening please|alarm 17:30
+two|the pasta's gone all soggy cancel that one|cancel pasta
+two|the eggs went in late restart the clock on those|restart eggs
+ringing|can i get an extra minute and a half for the tea to brew|timer 90
+pomo|stop the pomodoro altogether we're closing early|stop
+idle|can you time the next practice round for half an hour / cut that in half please|timer 900
+idle|set a timer for a quarter of an hour / no i meant a quarter of a minute|timer 15
+idle|wake me up at half past five / this evening please|alarm 17:30
+idle|give us ten minutes to finish the game / make it twenty / split the difference and set it for fifteen|timer 900
+idle|i need a timer for nine hundred seconds / sorry nine hundred and ninety seconds|timer 990

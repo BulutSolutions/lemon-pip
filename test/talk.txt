@@ -605,3 +605,54 @@ alarm|cancel my alarm and then remind me in a quarter of an hour to feed the dog
 idle|remind me in ten minutes to feed the cat and tell me the time|reminder 600 + tell time
 timer|remind me in twenty minutes to call mum and cancel the timer|reminder 1200 + cancel timer
 idle|start the stopwatch what time is it set a timer for ten minutes|stopwatch start + tell time + timer 600
+idle|ten minutes for the pasta and four minutes for the sauce|timer 600 pasta + timer 240 sauce
+idle|i need ten minutes for the pasta and four minutes for the sauce|timer 600 pasta + timer 240 sauce
+idle|read me the date|tell date
+idle|put your voice on five|volume 5
+idle|set your voice to level one|volume 1
+idle|i need an alarm for seven in the evening and a timer for nine minutes|alarm 19:00 + timer 540
+idle|i need a timer for nine minutes and the stopwatch started|timer 540 + stopwatch start
+idle|give me a timer called rest for seventy five seconds|timer 75 rest
+idle|give me a timer called rest for seventy five seconds plus one called circuit for eight minutes|timer 75 rest + timer 480 circuit
+idle|catch me up on the sport|cannot
+idle|set two timers at once for five and ten minutes|timer 300 + timer 600
+idle|set timers for the kids five and ten minutes|timer 300 + timer 600
+idle|set timers for a minute and a quarter and two minutes|timer 75 + timer 120
+idle|set a timer for a quarter of a minute|timer 15
+idle|set a timer for nine hundred and ninety seconds|timer 990
+idle|ten minutes for the pasta and four for the sauce|timer 600 pasta + timer 240 sauce
+idle|ten minutes for the pasta four minutes for the sauce|timer 600 pasta + timer 240 sauce
+idle|six minutes for the eggs ten for the rice and two for the tea|timer 360 eggs + timer 600 rice + timer 120 tea
+idle|half an hour for the bread and ten minutes for the soup please|timer 1800 bread + timer 600 soup
+idle|start the stopwatch and set ten minutes for the pasta and four minutes for the sauce|stopwatch start + timer 600 pasta + timer 240 sauce
+idle|set a timer for ten minutes for the pasta and five minutes for the eggs|timer 600 pasta + timer 300 eggs
+idle|set a ten minute timer for the pasta and a five minute timer for the eggs|timer 600 pasta + timer 300 eggs
+idle|set timers ten minutes for the pasta and five minutes for the eggs|timer 600 pasta + timer 300 eggs
+idle|set two timers five minutes for the eggs and eight minutes for the potatoes|timer 300 eggs + timer 480 potatoes
+idle|set a timer for an hour and a half for the roast|timer 5400 roast
+idle|set a timer for one hundred and twenty seconds|timer 120
+idle|set a timer for ten minutes and thirty seconds for the tea|timer 630 tea
+idle|we waited ten minutes for the bus and twenty minutes for the train|none
+idle|it took five minutes for the kettle and ten for the toast|none
+idle|we've got two timers in the kitchen six chairs and eleven minutes to go|none
+idle|put two timers on for the rolls six and eleven minutes|timer 360 + timer 660
+idle|i'll need a minute and a half for the glue and four minutes for the paint|timer 90 glue + timer 240 paint
+idle|i want a set of timers for the class ten twenty five and forty minutes|timer 600 + timer 1500 + timer 2400
+idle|can i get timers going for a minute and a quarter two and a half minutes and five minutes|timer 75 + timer 150 + timer 300
+idle|set three timers at once for an hour an hour and a half and two hours|timer 3600 + timer 5400 + timer 7200
+timer|cancel the timer get the stopwatch going and read me the date|cancel timer + stopwatch start + tell date
+idle|tell me the date put your voice on five then time me for a minute|tell date + volume 5 + timer 60
+idle|i need an alarm for a quarter past seven in the evening a timer for nine minutes and the stopwatch started|alarm 19:15 + timer 540 + stopwatch start
+timer|set your voice to level one add two minutes and ten seconds to the timer then read out what's left|volume 1 + left 670 + tell left
+idle|start the stopwatch give me a timer called rest for seventy five seconds plus one called circuit for eight minutes and speak up a little|stopwatch start + timer 75 rest + timer 480 circuit + volume up
+idle|could you get my brother on speakerphone|cannot
+idle|catch me up on the election news|cannot
+idle|how much is fifteen per cent of eighty quid|cannot
+idle|what's the wind speed down at the marina|cannot
+idle|i'm straining to catch every word you say|volume up
+idle|good grief your voice nearly knocked me out of bed|volume down
+idle|i reckon the neighbours can hear every word you say|volume down
+idle|your answers echo all the way down the stairwell|volume down
+idle|that's the first batch of biscuits in the oven how long shall i give them|ask length
+idle|i've got the dried mushrooms soaking now how long should i set the timer for|ask length
+timer|was the hand dryer really that loud when you went in|none
