@@ -15,7 +15,7 @@
 #define TASR_PIE 1
 #endif
 
-#define WPF_BLK 16384  // bytes of weights fetched ahead per block
+#define WPF_BLK 2048  // bytes of weights fetched ahead per block (measured with a 32 KB data cache: 2 KB is faster than 4, 8 or 16)
 #ifdef TASR_PIE
 // Weight preload: the ESP32-S3 D-cache has a ROM-driven manual preload engine that runs in the background (it reads
 // external memory at the full bus rate, 89 MB/s from PSRAM, without slowing the CPU). While a block of weights is being

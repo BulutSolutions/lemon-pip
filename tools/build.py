@@ -119,7 +119,7 @@ def build():
         "-Wl,--start-group", f"@{sdk / 'flags/ld_libs'}", "-Wl,--end-group", stdout=subprocess.DEVNULL)
     image = [python, "-m", "esptool", "--chip", "esp32s3", "elf2image", "--flash-mode", "dio", "--flash-size", "16MB", "--flash-freq", "80m"]
     run(*image, "--elf-sha256-offset", "0xb0", "-o", BUILD / "firmware.bin", elf, stdout=subprocess.DEVNULL)
-    run(*image, "-o", BUILD / "bootloader.bin", next(sdk.glob("bin/bootloader_dio_80m.elf")), stdout=subprocess.DEVNULL)
+    run(*image, "-o", BUILD / "bootloader.bin", next(sdk.glob("bin/bootloader_qio_80m.elf")), stdout=subprocess.DEVNULL)
     (BUILD / "partitions.bin").write_bytes(partitions())
     for source, name in ((size["MODEL_SIZE"], "ear.bin"), (size["LEMON_SIZE"], "pictures.bin"), (size["VOICE_SIZE"], "voice.bin")):
         shutil.copyfile(source, BUILD / name)

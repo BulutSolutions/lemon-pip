@@ -53,7 +53,7 @@ extern uint32_t tasr_par_mask;
 #define TASR_PAR(site, fn, ctx, n) \
     do { if (tasr_par_mask & (1u << (site))) tasr_parallel(fn, ctx, n); else (fn)((ctx), 0, (n), 0); } while (0)
 
-// Memory hooks (default: aligned malloc). kind: 0 = large/slow ok (PSRAM), 1 = hot (internal SRAM preferred)
+// Memory hooks (default: aligned malloc). kind: 0 = large/slow ok (PSRAM), 1 = hot (internal SRAM preferred), 2 = hottest (rows and tiles every product reads)
 extern void *(*tasr_alloc)(size_t size, int kind);
 extern void (*tasr_free)(void *p);
 

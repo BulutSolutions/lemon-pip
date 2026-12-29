@@ -1725,11 +1725,11 @@ tasr_nemo_stream_t *tasr_nemo_stream_new(const tasr_nemo_t *m, int chunk, int le
     s->W.m = m;
     s->W.ldq = m->ff > 2 * d ? m->ff : 2 * d;
     const int wrows = s->C > 16 ? s->C : 16;   // layer work rows: at most one chunk (the positional-row setup below works in blocks of wrows)
-    s->W.xq = (int8_t *)tasr_alloc((size_t)wrows * s->W.ldq, 1);
+    s->W.xq = (int8_t *)tasr_alloc((size_t)wrows * s->W.ldq, 2);
     s->W.xs = (float *)tasr_alloc(sizeof(float) * RB, 1);
     for (int w = 0; w < NW; w++) {
-        s->W.wtmp[w] = (int8_t *)tasr_alloc(16 * s->W.ldq + 16, 1);
-        s->W.acc[w] = (int32_t *)tasr_alloc(sizeof(int32_t) * 64 * 16, 1);
+        s->W.wtmp[w] = (int8_t *)tasr_alloc(16 * s->W.ldq + 16, w ? 0 : 2);
+        s->W.acc[w] = (int32_t *)tasr_alloc(sizeof(int32_t) * 64 * 16, w ? 0 : 2);
     }
     s->hb = (float *)tasr_alloc(sizeof(float) * (size_t)wrows * d, 1);
     const int w2 = 3 * d > m->ff ? 3 * d : m->ff;

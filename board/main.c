@@ -19,6 +19,7 @@
 #include "pip_voice.h"
 #include "pip_words.h"
 #include "spi_flash_mmap.h"
+#include "esp_attr.h"
 #include "tasr_nemo.h"
 #include "tasr_seg.h"
 #include "tinyasr.h"
@@ -41,8 +42,9 @@ static int64_t ms(void) { return esp_timer_get_time() / 1000; }
 static void lock(void) { xSemaphoreTake(clk_lock, portMAX_DELAY); pip_clock_time(&clk, ms(), local_seconds()); }
 static void unlock(void) { xSemaphoreGive(clk_lock); }
 static void say(const char *t) { while (*t == ' ') t++; const int n = strlen(t), from = n > 159 ? n - 159 : 0; portENTER_CRITICAL(&live_lock); strlcpy(live, t + from, sizeof live); portEXIT_CRITICAL(&live_lock); }
+/* memory of the ear. 2: read by every product, so it must be inside the chip; 1: inside if there is plenty; 0: outside */
 static void *get(size_t n, int kind) {
-    void *p = NULL; if (kind == 1 && n <= 48 * 1024 && heap_caps_get_free_size(MALLOC_CAP_INTERNAL) > n + 88 * 1024) p = heap_caps_aligned_alloc(16, n ? n : 16, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    void *p = NULL; if (kind && n <= 48 * 1024 && heap_caps_get_free_size(MALLOC_CAP_INTERNAL) > n + (kind == 2 ? 56 : 100) * 1024) p = heap_caps_aligned_alloc(16, n ? n : 16, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
     if (!p) p = heap_caps_aligned_alloc(16, n ? n : 16, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (p) memset(p, 0, n); else out("NO MEMORY %u\n", (unsigned)n);
     return p;
@@ -160,6 +162,7 @@ static void run(void *arg) {
     if (lcd_start()) xTaskCreatePinnedToCore(screen, "screen", 7168, xTaskGetCurrentTaskHandle(), 2, NULL, 0); else out("NO SCREEN\n");
     vTaskDelay(pdMS_TO_TICKS(400)); tasr_alloc = get; tasr_free = heap_caps_free; const void *view; spi_flash_mmap_handle_t h;
     esp_err_t e = spi_flash_mmap(MODEL_AT, (MODEL_SIZE + 65535) & ~65535, SPI_FLASH_MMAP_DATA, &view, &h); tasr_nemo_t *m = e ? NULL : tasr_nemo_load(view, MODEL_SIZE); tasr_nemo_stream_t *st = m ? tasr_nemo_stream_new(m, PIECE, 64, NULL) : NULL; if (!st) bad("NO MODEL");
+    { const size_t room = heap_caps_get_free_size(MALLOC_CAP_SPIRAM), keep = 1024 * 1024 + 16000 * 8 * 2 + 16000 * 15 * 2; const size_t moved = room > keep ? tasr_nemo_place_weights(m, room - keep) : 0; out("EAR %u KB of %u in PSRAM\n", (unsigned)(moved / 1024), (unsigned)(MODEL_SIZE / 1024)); }  /* PSRAM is read twice as fast as flash; 1 MB stays free */
     static StaticStreamBuffer_t sb; sound = xStreamBufferCreateStatic(16000 * 8 * 2, 2, heap_caps_malloc(16000 * 8 * 2 + 1, MALLOC_CAP_SPIRAM), &sb); if (!mic()) bad("NO MICROPHONE"); xTaskCreatePinnedToCore(bell, "bell", 4096, NULL, 4, NULL, 0);
     static tasr_seg_t seg; static int16_t in[320]; static char text[1024]; const int cap = 16000 * 15; int16_t *utt = heap_caps_malloc(cap * 2, MALLOC_CAP_SPIRAM); if (!utt) bad("NO MEMORY"); tasr_seg_init(&seg, utt, cap); seg.hang = HANG; seg.noise_floor = MIC[set.mic]; seg.init = 1;
     xTaskCreatePinnedToCore(capture, "mic", 4096, NULL, configMAX_PRIORITIES - 2, NULL, 0); ready = true; out("READY psram %u KB internal %u KB free\n", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024));
@@ -176,4 +179,7 @@ static void run(void *arg) {
         say(text); heard_pcm = utt; heard_n = n; obey(text); heard_pcm = NULL; heard_n = 0; hearing = false; out("FINAL\t%.2f\t%lld\t%lld\t%lld\t%s\n", n / 16000.0, (end - t) / 1000, (esp_timer_get_time() - last) / 1000, work / 1000, text); tasr_nemo_stream_reset(st); fed = 0; work = 0; tasr_seg_next(&seg);
     }
 }
-void app_main(void) { usb_serial_jtag_driver_config_t u = {.tx_buffer_size = 2048, .rx_buffer_size = 256}; if (usb_serial_jtag_driver_install(&u) == ESP_OK) usb_serial_jtag_vfs_use_driver(); xTaskCreatePinnedToCore(run, "voice", 32768, NULL, 5, NULL, 1); }
+// The prebuilt libraries set data cache lines of 32 bytes. With 64 the ear is 15 % faster, because it reads megabytes in a row.
+extern void rom_config_data_cache_mode(uint32_t, uint8_t, uint8_t), spi_flash_disable_interrupts_caches_and_other_cpu(void), spi_flash_enable_interrupts_caches_and_other_cpu(void), Cache_WriteBack_All(void), Cache_Invalidate_DCache_All(void);
+static IRAM_ATTR __attribute__((noinline)) void wide(void) { Cache_WriteBack_All(); spi_flash_disable_interrupts_caches_and_other_cpu(); rom_config_data_cache_mode(32768, 8, 64); Cache_Invalidate_DCache_All(); spi_flash_enable_interrupts_caches_and_other_cpu(); }
+void app_main(void) { wide(); usb_serial_jtag_driver_config_t u = {.tx_buffer_size = 2048, .rx_buffer_size = 256}; if (usb_serial_jtag_driver_install(&u) == ESP_OK) usb_serial_jtag_vfs_use_driver(); xTaskCreatePinnedToCore(run, "voice", 32768, NULL, 5, NULL, 1); }
