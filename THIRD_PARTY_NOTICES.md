@@ -4,7 +4,7 @@ The program is licensed under the GNU GPL v3 (see [LICENSE](LICENSE)). The parts
 
 | Part | Where | License |
 | --- | --- | --- |
-| Speech engine `tinyasr` by Lokutor (Hashing Works, S.L.L.), [oido](https://github.com/lokutor-ai/oido) commit c8d6032, unchanged | `lib/tinyasr` | GPL v3 |
+| Speech engine `tinyasr` by Lokutor (Hashing Works, S.L.L.), [oido](https://github.com/lokutor-ai/oido) commit c8d6032, changed by us in December 2026: speech pieces while other people talk (`tasr_seg`), how sure the ear is and where its memory lies (`tasr_nemo`), weight loading (`kernels.c`) | `lib/tinyasr` | GPL v3 |
 | Speech model, based on Oído and NVIDIA's `stt_en_conformer_ctc_small` | `models/ear.tnm` | CC BY-NC-SA 4.0 and Lokutor's terms, see [models](models/README.md) |
 | ES7210 and ES8311 drivers by Espressif | `lib/es7210`, `lib/es8311` | [Apache 2.0](licenses/esp-idf-apache.txt) |
 | ESP-IDF 5.5 libraries (from arduino-esp32 3.3.5), linked into the firmware | downloaded by the build | [Apache 2.0](licenses/esp-idf-apache.txt), with [FreeRTOS](licenses/freertos.txt), [newlib](licenses/newlib.txt), [Xtensa files](licenses/xtensa.txt), [TLSF](licenses/tlsf.txt), [FatFs](licenses/fatfs.txt) |

@@ -21,12 +21,12 @@ Most voice assistants send your voice to a data center. Lemon Pip has no way to 
 | | The ear | The understanding |
 | --- | --- | --- |
 | Job | Turns sound into words | Turns words into a command |
-| Size | 9.6 million numbers in 5.9 MB, 4 bits each | 672,796 numbers, in two parts |
+| Size | 9.6 million numbers in 5.9 MB, 4 bits each | 1,094,172 numbers, in two parts |
 | Where it comes from | An open speech model by NVIDIA, made small for this chip by the [Oído](https://github.com/lokutor-ai/oido) project. We trained it further on about 70,000 spoken examples, most of them timer and alarm requests: roughly 50,000 from people and 20,000 from computer voices | Made and trained from scratch for Lemon Pip |
 
 The result is a clock that knows one subject well. It hears "ten, no, fifteen minutes" and sets fifteen. It has no general knowledge and cannot chat, and that is why it fits on a board this small.
 
-We tested this training with 818 spoken requests, each time on people whose voices had been left out. 767 led to the right action, 15 to a wrong one, and 36 were not understood. [More about the models](models/README.md).
+We tested this training with 818 spoken requests, each time on people whose voices had been left out. 762 led to the right action, 16 to a wrong one, and 40 were not understood. [More about the models](models/README.md).
 
 ## What you can say
 
